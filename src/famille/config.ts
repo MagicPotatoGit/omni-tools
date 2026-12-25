@@ -50,11 +50,18 @@ export const CATEGORIES: CategorieFamille[] = [
     degrade: ['#A9528A', '#6F3D80'],
     accent: ['#9C4480', '#EE9CCB'],
     outils: {
-      'video/convertir': ['format', 'iphone', 'alléger', 'réduire', 'film'],
+      'video/convertir': [
+        'format',
+        'iphone',
+        'compresser',
+        'alléger',
+        'réduire',
+        'poids',
+        'film'
+      ],
       'video/trim': ['couper', 'raccourcir', 'film'],
       'video/crop-video': ['rogner', 'cadrer', 'film'],
       'video/rotate': ['tourner', 'orientation', 'film'],
-      'video/compress': ['alléger', 'réduire', 'poids', 'film'],
       'video/merge-video': ['assembler', 'coller', 'film'],
       'video/change-speed': ['accélérer', 'ralentir', 'ralenti'],
       'video/add-audio': ['musique', 'son', 'bande son'],

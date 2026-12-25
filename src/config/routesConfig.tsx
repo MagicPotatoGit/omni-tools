@@ -14,6 +14,11 @@ const routes: RouteObject[] = [
     element: <ToolsByCategory />
   },
   {
+    // Outil masqué : « Convertir une vidéo » fait mieux
+    path: '/video/compress',
+    element: <Navigate to="/video/convertir" replace />
+  },
+  {
     path: '*',
     element: <Navigate to="/" replace />
   }

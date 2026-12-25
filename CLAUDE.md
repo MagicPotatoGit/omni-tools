@@ -1,6 +1,6 @@
 # Les Outils de Coco
 
-Fork d'[OmniTools](https://github.com/iib0011/omni-tools) (licence MIT) : 39 outils
+Fork d'[OmniTools](https://github.com/iib0011/omni-tools) (licence MIT) : 38 outils
 choisis, en français, dans 5 catégories. Branche de travail : `famille`, partie du
 tag `v0.7.0`.
 
@@ -36,10 +36,13 @@ tag `v0.7.0`.
 | `icones.json`                                                                   | Icônes embarquées, à régénérer avec `node src/famille/generer-icones.mjs`                 |
 | `ZoneFichier`, `PiedEntree`, `PiedResultat`, `Bouton*.tsx`                      | Choix de fichier, Coller, Copier, Partager, branchés par `en-dur.ts`                      |
 | `convertir-video/`                                                              | Outil à nous : `puce.ts` (WebCodecs, rapide), sinon `service.ts` (ffmpeg)                 |
-| `convertir-audio/`                                                              | Outil à nous : format et qualité (voix ou musique), à la place de l'outil d'origine       |
+| `convertir-audio/`                                                              | Page de trois outils : convertir, extraire d'une vidéo, changer la vitesse                |
 | `decouper-audio/`                                                               | Dessin du son et deux barres à déplacer, à la place des temps à saisir                    |
 | `compresser-image/`                                                             | Dimensions, qualité et poids au curseur ; l'outil d'origine réduit à 1920 px sans le dire |
-| `Passage.tsx`                                                                   | Barres de début et de fin, communes à l'audio et au GIF                                   |
+| `Pastilles.tsx`, `BoutonChanger.tsx`, `Poids.tsx`, `calcul.ts`                  | À réutiliser dans tout outil à nous : réglages, autre fichier, poids, calcul long         |
+| `Passage.tsx`, `PassageVideo.tsx`                                               | Barres de début et de fin (audio), avec la vidéo au-dessus (découpe, GIF)                 |
+| `decouper-video/`                                                               | Recalcule l'image : copier garderait, cachées, les images d'avant le début                |
+| `images-en-gif/`, `vitesses.ts`                                                 | GIF à partir de photos ; vitesses communes à l'audio et à la vidéo                        |
 | `video-en-gif/`                                                                 | GIF : taille, vitesse, mouvement, boucle fondue ou aller-retour                           |
 | `RecadrerVideo.tsx`                                                             | Cadre à déplacer sur la vidéo, à la place des cases en pixels                             |
 | `EditeurPdf.tsx`, `AutresOutils.tsx`, `Attente.tsx`                             | Page de l’éditeur PDF, bas de page des outils, résultat vide                              |
@@ -50,7 +53,6 @@ anglais. Si un texte à remplacer a disparu, la compilation et
 
 Corrections de comportement, dans `en-dur.ts` :
 
-- `video/trim` : `-ss` placé avant `-i`, sinon l'image peut disparaître ;
 - `image-generic/crop` : l'ovale dessiné est respecté, et sort en PNG transparent ;
 - `number-to-words` : « and » ignoré, il donne un français faux ;
 - `image-to-text` : français par défaut, français et anglais seulement.

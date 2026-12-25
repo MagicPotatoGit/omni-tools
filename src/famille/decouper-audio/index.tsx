@@ -1,12 +1,5 @@
 import { useContext, useEffect, useRef, useState } from 'react';
-import {
-  Box,
-  Button,
-  ToggleButton,
-  ToggleButtonGroup,
-  Typography
-} from '@mui/material';
-import CloseIcon from '@mui/icons-material/Close';
+import { Box, Button, Typography } from '@mui/material';
 import PauseIcon from '@mui/icons-material/Pause';
 import PlayIcon from '@mui/icons-material/PlayArrow';
 import { useTheme } from '@mui/material/styles';
@@ -19,6 +12,7 @@ import {
   convertirAudio,
   type Qualite
 } from '../convertir-audio/service';
+import BoutonChanger from '../BoutonChanger';
 import { taille } from '../fichiers';
 import { PanneauEntree, PanneauResultat } from '../Panneaux';
 import {
@@ -29,7 +23,9 @@ import {
   MINI,
   useLecture
 } from '../Passage';
-import { styleBouton, styleChoix, styleRangee } from '../styles';
+import Pastilles from '../Pastilles';
+import Poids from '../Poids';
+import { styleBouton, styleRangee } from '../styles';
 import { ecrireInstant, lireSon } from './onde';
 
 const SORTIES: [string, AudioFormat, Qualite][] = [
@@ -266,25 +262,16 @@ export default function DecouperAudio() {
           </Button>
         </Box>
         <Bornes {...passage} />
-        <ToggleButtonGroup
-          exclusive
-          color="primary"
-          value={sortie}
-          aria-label="Fichier final"
+        <Pastilles
+          titre="Fichier final"
+          valeur={sortie}
+          options={SORTIES.map(([nom]): [string, string] => [nom, nom])}
           disabled={enCours}
-          onChange={(_, v: string | null) => {
-            if (!v) return;
+          onChange={(v) => {
             oublier();
             setSortie(v);
           }}
-          sx={{ flexWrap: 'wrap', gap: 1 }}
-        >
-          {SORTIES.map(([nom]) => (
-            <ToggleButton key={nom} value={nom} sx={styleChoix}>
-              {nom}
-            </ToggleButton>
-          ))}
-        </ToggleButtonGroup>
+        />
         <Box sx={{ ...styleRangee, alignItems: 'center' }}>
           <Button
             variant="contained"
@@ -294,14 +281,7 @@ export default function DecouperAudio() {
           >
             Découper
           </Button>
-          <Button
-            color="error"
-            onClick={() => changer(null)}
-            startIcon={<CloseIcon />}
-            sx={styleBouton}
-          >
-            Changer
-          </Button>
+          <BoutonChanger accept={ACCEPTE} onFichier={changer} />
           {duree > 0 && (
             <Typography variant="body2" color="text.secondary">
               Passage gardé : {ecrireInstant(fin - debut)} sur{' '}
@@ -318,12 +298,7 @@ export default function DecouperAudio() {
               value={resultat}
               loading={enCours}
             />
-            {resultat && (
-              <Typography role="status" mt={1}>
-                {taille(source.size)} au départ, <b>{taille(resultat.size)}</b>{' '}
-                maintenant.
-              </Typography>
-            )}
+            <Poids avant={source} apres={resultat} />
           </PanneauResultat>
         )}
       </Box>

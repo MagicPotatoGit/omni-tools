@@ -14,8 +14,8 @@ const t = ((cle: string) => cle) as unknown as Parameters<
 >[1];
 
 describe('Les Outils de Coco', () => {
-  it('retrouve les 39 adresses de la liste blanche, et rien d’autre', () => {
-    expect(adressesFamille).toHaveLength(39);
+  it('retrouve les 38 adresses de la liste blanche, et rien d’autre', () => {
+    expect(adressesFamille).toHaveLength(38);
     expect(tools.map(({ path }) => path)).toEqual(adressesFamille);
   });
 

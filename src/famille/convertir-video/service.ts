@@ -1,6 +1,6 @@
 import type { FFFSType, FFmpeg } from '@ffmpeg/ffmpeg';
 import { resetFFmpeg, runFFmpegTask } from 'lib/ffmpeg';
-import { arreterPuce, convertirPuce, estimerPuce } from './puce';
+import { arreterPuce, convertirPuce, estimerPuce, type Passage } from './puce';
 
 export type Format = 'mp4' | 'mov' | 'mkv' | 'webm';
 export type Poids = 'mini' | 'leger' | 'normal' | 'meilleur';
@@ -37,7 +37,8 @@ const HLG_RAPIDE = [
 export function choisirOptions(
   description: string,
   format: Format,
-  poids: Poids
+  poids: Poids,
+  recalculer = false
 ): string[] {
   const image = description.match(/Stream #.*Video: .*/)?.[0];
   if (!image) throw new Error('pas de vidéo dans ce fichier');
@@ -48,7 +49,7 @@ export function choisirOptions(
     /yuv420p\b/.test(image) &&
     (!son || /Audio: (aac|mp3)/.test(son));
   // Même contenu, autre emballage : immédiat et sans perte
-  if (poids === 'meilleur' && format !== 'webm' && dejaBon)
+  if (!recalculer && poids === 'meilleur' && format !== 'webm' && dejaBon)
     return ['-c', 'copy', '-movflags', '+faststart'];
 
   const { cote, crf, vp8 } = REGLAGES[poids];
@@ -121,7 +122,7 @@ type Atelier = {
 };
 
 /** Ouvre la vidéo dans le moteur, le temps d'un travail */
-function avecVideo<T>(
+export function avecVideo<T>(
   source: File,
   travail: (atelier: Atelier) => Promise<T>
 ): Promise<T> {
@@ -237,6 +238,62 @@ export async function convertirVideo(
     onProgres(0);
     return convertirUneFois(source, format, poids, onProgres);
   }
+}
+
+/**
+ * Garde un passage. Rien de ce qui précède ne reste dans le fichier ; si l'on
+ * part du début, la copie sans perte peut dépasser la fin d'une ou deux images.
+ */
+export async function decouperVideo(
+  source: File,
+  passage: Passage,
+  onProgres: (pourcent: number | null) => void,
+  arrete: () => boolean
+): Promise<File> {
+  const nom = `${source.name.replace(/\.[^/.]+$/, '')}-découpé.mp4`;
+  const type = { type: TYPES.mp4 };
+  try {
+    const donnees = await convertirPuce(
+      source,
+      'mp4',
+      'meilleur',
+      onProgres,
+      arrete,
+      undefined,
+      passage
+    );
+    if (donnees) return new File([donnees], nom, type);
+  } catch (erreur) {
+    if (arrete()) throw erreur;
+    console.warn('Puce vidéo inutilisable, passage à ffmpeg', erreur);
+  }
+  if (arrete()) throw new Error('arrêté');
+  onProgres(null);
+  resetFFmpeg();
+  const longueur = passage[1] - passage[0];
+  return avecVideo(
+    source,
+    async ({ ffmpeg, tempFile, entree, description, lancer }) => {
+      const sortie = tempFile('.mp4');
+      const suivre = ({ time }: { time: number }) =>
+        onProgres(Math.min(99, Math.max(0, Math.round(time / 1e4 / longueur))));
+      ffmpeg.on('progress', suivre);
+      try {
+        const { code } = await lancer([
+          ...['-ss', passage[0].toFixed(3), '-t', longueur.toFixed(3)],
+          ...['-i', entree],
+          ...PISTES,
+          ...choisirOptions(description, 'mp4', 'meilleur', true),
+          sortie
+        ]);
+        if (code !== 0) throw new Error(`découpe arrêtée (${code})`);
+      } finally {
+        ffmpeg.off('progress', suivre);
+      }
+      const donnees = (await ffmpeg.readFile(sortie)) as Uint8Array;
+      return new File([donnees as unknown as BlobPart], nom, type);
+    }
+  );
 }
 
 export interface Estimation {

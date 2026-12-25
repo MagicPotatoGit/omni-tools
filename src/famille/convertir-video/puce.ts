@@ -39,6 +39,9 @@ export interface Cadre {
   height: number;
 }
 
+/** Début et fin à garder, en secondes */
+export type Passage = [debut: number, fin: number];
+
 /** Taille, cadence et débit de la vidéo convertie */
 export function viser(m: Mesures, poids: Poids) {
   const [cote, debit, part] =
@@ -81,7 +84,8 @@ async function preparer(
   format: Format,
   poids: Poids,
   arrete: () => boolean,
-  cadre?: Cadre
+  cadre?: Cadre,
+  passage?: Passage
 ) {
   if (format === 'webm' || typeof VideoEncoder === 'undefined') return null;
   const M = await import('mediabunny');
@@ -104,9 +108,16 @@ async function preparer(
     if (!duree) return null;
     const sonBon =
       !son || ['aac', 'mp3'].includes((await son.getCodec()) ?? '');
-    // Même contenu, autre emballage : rien à recalculer
+    // Même contenu, autre emballage : rien à recalculer. Un passage pris plus
+    // loin que le début se recalcule : sinon le fichier garderait, cachées, les
+    // images d'avant.
     const copie =
-      !cadre && poids === 'meilleur' && codec === 'avc' && !hdr && sonBon;
+      !cadre &&
+      !passage?.[0] &&
+      poids === 'meilleur' &&
+      codec === 'avc' &&
+      !hdr &&
+      sonBon;
 
     const debitSon = son
       ? Math.min(
@@ -136,6 +147,7 @@ async function preparer(
       poids
     );
 
+    const longueur = passage && passage[1] - passage[0];
     const lancer = async (
       fin: number | undefined,
       onProgres: (part: number) => void
@@ -163,7 +175,11 @@ async function preparer(
         input,
         output,
         tracks: 'primary',
-        trim: fin ? { start: 0, end: fin } : undefined,
+        trim: passage
+          ? { start: passage[0], end: passage[1] }
+          : fin
+            ? { start: 0, end: fin }
+            : undefined,
         tags: {},
         showWarnings: false,
         video: copie
@@ -224,7 +240,7 @@ async function preparer(
       try {
         await conversion.execute();
         if (!target.buffer) throw new Error('résultat vide');
-        await verifier(M, target.buffer, fin ?? duree);
+        await verifier(M, target.buffer, longueur ?? fin ?? duree);
         return target.buffer;
       } catch (erreur) {
         throw bloque ? new Error('puce vidéo bloquée') : erreur;
@@ -252,9 +268,10 @@ export async function convertirPuce(
   poids: Poids,
   onProgres: (pourcent: number) => void,
   arrete: () => boolean,
-  cadre?: Cadre
+  cadre?: Cadre,
+  passage?: Passage
 ): Promise<ArrayBuffer | null> {
-  const travail = await preparer(source, format, poids, arrete, cadre);
+  const travail = await preparer(source, format, poids, arrete, cadre, passage);
   if (!travail) return null;
   try {
     return await travail.lancer(undefined, (part) =>

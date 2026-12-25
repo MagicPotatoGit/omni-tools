@@ -10,11 +10,16 @@ export default function Choix({
   title,
   description,
   checked,
+  disabled,
+  detail,
   onClick
 }: {
   title: string;
   description?: string;
   checked: boolean;
+  disabled?: boolean;
+  /** Seconde ligne, dans la pastille */
+  detail?: string;
   onClick: () => void;
 }) {
   return (
@@ -22,6 +27,7 @@ export default function Choix({
       <ButtonBase
         role="radio"
         aria-checked={checked}
+        disabled={disabled}
         onClick={onClick}
         sx={{
           minHeight: 48,
@@ -34,11 +40,29 @@ export default function Choix({
           color: checked ? '#fff' : 'text.primary',
           bgcolor: checked ? 'primary.dark' : 'action.hover',
           transition: 'background-color .15s',
+          '&.Mui-disabled': { opacity: 0.6 },
           '&.Mui-focusVisible': { outline: '3px solid', outlineOffset: 2 }
         }}
       >
         {checked && <Icon icon="mdi:check" fontSize={19} />}
-        {title}
+        {detail ? (
+          <Box sx={{ py: 0.75 }}>
+            {title}
+            <Box
+              component="span"
+              sx={{
+                display: 'block',
+                fontSize: 13,
+                fontWeight: 400,
+                whiteSpace: 'pre-line'
+              }}
+            >
+              {detail}
+            </Box>
+          </Box>
+        ) : (
+          title
+        )}
       </ButtonBase>
       {checked && description && (
         <Box

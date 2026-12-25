@@ -1,14 +1,5 @@
 import { useContext, useEffect, useRef, useState } from 'react';
-import {
-  Box,
-  Button,
-  IconButton,
-  Slider,
-  ToggleButton,
-  ToggleButtonGroup,
-  Typography
-} from '@mui/material';
-import CloseIcon from '@mui/icons-material/Close';
+import { Box, Button, IconButton, Slider, Typography } from '@mui/material';
 import PauseIcon from '@mui/icons-material/Pause';
 import PlayIcon from '@mui/icons-material/PlayArrow';
 import ReactCrop, {
@@ -20,12 +11,15 @@ import 'react-image-crop/dist/ReactCrop.css';
 import ToolVideoInput from '@components/input/ToolVideoInput';
 import ToolFileResult from '@components/result/ToolFileResult';
 import { CustomSnackBarContext } from '../contexts/CustomSnackBarContext';
+import BoutonChanger from './BoutonChanger';
+import { useCalculVideo } from './calcul';
 import { cropVideo } from '../pages/tools/video/crop-video/service';
 import { convertirPuce, type Cadre } from './convertir-video/puce';
-import { arreterCalculs, lireTemps } from './convertir-video/service';
-import { useEcranAllume } from './ecran';
 import { PanneauEntree, PanneauResultat } from './Panneaux';
-import { styleBouton, styleChoix, styleRangee } from './styles';
+import { VIDEO_ILLISIBLE, VIDEOS } from './PassageVideo';
+import Pastilles from './Pastilles';
+import Poids from './Poids';
+import { styleBouton, styleRangee } from './styles';
 
 const FORMES: [string, number | undefined][] = [
   ['Libre', undefined],
@@ -97,30 +91,16 @@ export default function RecadrerVideo() {
   const { showSnackBar } = useContext(CustomSnackBarContext);
   const [source, setSource] = useState<File | null>(null);
   const [adresse, setAdresse] = useState('');
-  const [resultat, setResultat] = useState<File | null>(null);
   const [zone, setZone] = useState<PercentCrop>(DEPART);
   const [forme, setForme] = useState(FORMES[0][0]);
   const [taille, setTaille] = useState<[number, number] | null>(null);
   const [duree, setDuree] = useState(0);
   const [instant, setInstant] = useState(0);
   const [lecture, setLecture] = useState(false);
-  const [enCours, setEnCours] = useState(false);
-  const [progres, setProgres] = useState<number | null>(0);
-  const [restant, setRestant] = useState<number | null>(null);
   const video = useRef<HTMLVideoElement>(null);
-  const bas = useRef<HTMLDivElement>(null);
-  const essai = useRef(0);
-  const actif = useRef(false);
-  actif.current = enCours;
-  useEcranAllume(enCours);
-  // Quitter la page arrête le calcul
-  useEffect(
-    () => () => {
-      essai.current++;
-      if (actif.current) arreterCalculs();
-    },
-    []
-  );
+  const { resultat, enCours, texte, bas, arreter, lancer } =
+    useCalculVideo('Recadrage');
+
   useEffect(() => {
     if (!source) return;
     const url = URL.createObjectURL(source);
@@ -128,20 +108,9 @@ export default function RecadrerVideo() {
     return () => URL.revokeObjectURL(url);
   }, [source]);
 
-  // Le panneau du résultat vient d'apparaître : on l'amène à l'écran
-  useEffect(() => {
-    if (enCours) bas.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [enCours]);
-
-  const arreter = () => {
-    essai.current++;
-    if (enCours) arreterCalculs();
-    setEnCours(false);
-  };
   const changer = (fichier: File | null) => {
     arreter();
     setSource(fichier);
-    setResultat(null);
     setTaille(null);
     setZone(DEPART);
     setForme(FORMES[0][0]);
@@ -152,7 +121,7 @@ export default function RecadrerVideo() {
   const rapport = FORMES.find(([nom]) => nom === forme)?.[1];
   const choisirForme = (nom: string) => {
     setForme(nom);
-    setResultat(null);
+    arreter();
     const voulu = FORMES.find(([n]) => n === nom)?.[1];
     if (!voulu || !taille) return;
     const [l, h] = taille;
@@ -168,44 +137,6 @@ export default function RecadrerVideo() {
   };
 
   const cadre = taille && versPixels(zone, ...taille);
-
-  const lancer = async () => {
-    if (!source || !cadre) return;
-    video.current?.pause();
-    const numero = ++essai.current;
-    const arrete = () => numero !== essai.current;
-    setResultat(null);
-    setEnCours(true);
-    setProgres(0);
-    setRestant(null);
-    const depart = performance.now();
-    try {
-      const fichier = await recadrer(
-        source,
-        cadre,
-        (p) => {
-          if (arrete()) return;
-          setProgres(p);
-          const ecoule = (performance.now() - depart) / 1000;
-          setRestant(
-            p && p >= 3 && ecoule > 4 ? (ecoule * (100 - p)) / p : null
-          );
-        },
-        arrete
-      );
-      if (!arrete()) setResultat(fichier);
-    } catch (erreur) {
-      if (arrete()) return;
-      console.warn('Recadrage impossible', erreur);
-      arreterCalculs();
-      showSnackBar(
-        "Cette vidéo n'a pas pu être recadrée. Essayez de la passer d'abord dans « Convertir une vidéo ».",
-        'error'
-      );
-    } finally {
-      if (!arrete()) setEnCours(false);
-    }
-  };
 
   if (!source)
     return (
@@ -227,21 +158,15 @@ export default function RecadrerVideo() {
           Déplacez le cadre et tirez ses coins, au doigt ou à la souris. Tout ce
           qui est assombri sera coupé.
         </Typography>
-        <ToggleButtonGroup
-          exclusive
-          color="primary"
-          value={forme}
-          aria-label="Forme du cadre"
-          disabled={!taille || enCours}
-          onChange={(_, v: string | null) => v && choisirForme(v)}
-          sx={{ flexWrap: 'wrap', gap: 1, mb: 2 }}
-        >
-          {FORMES.map(([nom]) => (
-            <ToggleButton key={nom} value={nom} sx={styleChoix}>
-              {nom}
-            </ToggleButton>
-          ))}
-        </ToggleButtonGroup>
+        <Box mb={2}>
+          <Pastilles
+            nom="Forme du cadre"
+            valeur={forme}
+            options={FORMES.map(([nom]): [string, string] => [nom, nom])}
+            disabled={!taille || enCours}
+            onChange={choisirForme}
+          />
+        </Box>
         <Box
           sx={{
             textAlign: 'center',
@@ -263,7 +188,7 @@ export default function RecadrerVideo() {
             crop={zone}
             onChange={(_, pourcent) => {
               setZone(pourcent);
-              setResultat(null);
+              if (resultat) arreter();
             }}
             aspect={rapport}
             disabled={!taille || enCours}
@@ -308,10 +233,7 @@ export default function RecadrerVideo() {
               onError={() => {
                 if (!adresse) return;
                 changer(null);
-                showSnackBar(
-                  "Ce navigateur ne sait pas afficher cette vidéo. Passez-la d'abord dans « Convertir une vidéo ».",
-                  'error'
-                );
+                showSnackBar(VIDEO_ILLISIBLE, 'error');
               }}
             />
           </ReactCrop>
@@ -357,20 +279,20 @@ export default function RecadrerVideo() {
             <Button
               variant="contained"
               disabled={!cadre}
-              onClick={lancer}
+              onClick={() => {
+                if (!cadre) return;
+                video.current?.pause();
+                lancer(
+                  (suivre, arrete) => recadrer(source, cadre, suivre, arrete),
+                  "Cette vidéo n'a pas pu être recadrée. Essayez de la passer d'abord dans « Convertir une vidéo »."
+                );
+              }}
               sx={styleBouton}
             >
               Recadrer
             </Button>
           )}
-          <Button
-            color="error"
-            onClick={() => changer(null)}
-            startIcon={<CloseIcon />}
-            sx={styleBouton}
-          >
-            Changer
-          </Button>
+          <BoutonChanger accept={VIDEOS} onFichier={changer} />
           {cadre && (
             <Typography variant="body2" color="text.secondary">
               Image finale : {cadre.width} × {cadre.height}
@@ -385,16 +307,9 @@ export default function RecadrerVideo() {
               title="Vidéo recadrée"
               value={resultat}
               loading={enCours}
-              loadingText={`Recadrage${
-                progres === null ? ' en cours' : ` : ${progres} %`
-              }.${
-                restant === null
-                  ? ''
-                  : ` Encore ${restant < 8 ? '' : 'environ '}${lireTemps(
-                      restant
-                    )}.`
-              } Gardez cette page affichée.`}
+              loadingText={texte}
             />
+            <Poids avant={source} apres={resultat} />
           </PanneauResultat>
         )}
       </Box>

@@ -1,6 +1,17 @@
 import { fetchFile } from '@ffmpeg/util';
 import { runFFmpegTask } from 'lib/ffmpeg';
 import { getFileExtension } from 'utils/file';
+import type { Option } from '../Pastilles';
+
+/** Largeurs proposées, aussi pour « Images en GIF » */
+export const TAILLES: Option<number>[] = [
+  [240, 'Petite', '240 pixels de large : le plus léger.'],
+  [320, 'Moyenne', '320 pixels de large : bien pour un message.'],
+  [480, 'Grande', '480 pixels de large : environ deux fois plus lourd.'],
+  [640, 'Très grande', '640 pixels de large : à garder pour 2 ou 3 secondes.']
+];
+/** Au-delà, un GIF passe mal dans un message */
+export const LOURD = 8 * 1024 * 1024;
 
 export type Repetition = 'simple' | 'boucle' | 'retour';
 export type Reglages = {

@@ -1,20 +1,14 @@
 import { useContext, useEffect, useRef, useState } from 'react';
-import {
-  Box,
-  Button,
-  Grid,
-  Paper,
-  ToggleButton,
-  ToggleButtonGroup,
-  Typography
-} from '@mui/material';
+import { Box, Button, Grid, Paper, Typography } from '@mui/material';
 import ToolVideoInput from '@components/input/ToolVideoInput';
 import ToolFileResult from '@components/result/ToolFileResult';
 import { CustomSnackBarContext } from '../../contexts/CustomSnackBarContext';
 import { useEcranAllume } from '../ecran';
 import { taille } from '../fichiers';
 import { PanneauEntree, PanneauResultat } from '../Panneaux';
-import { styleBouton, styleChoix } from '../styles';
+import Pastilles, { type Option } from '../Pastilles';
+import BilanPoids from '../Poids';
+import { styleBouton } from '../styles';
 import {
   arreterCalculs,
   convertirVideo,
@@ -186,54 +180,6 @@ export default function ConvertirVideo() {
     }
   };
 
-  const choix = <T extends string>(
-    titre: string,
-    valeur: T,
-    options: [T, string, string?, string?][],
-    onChange: (valeur: T) => void
-  ) => (
-    <Box>
-      <Typography fontWeight={700} mb={1}>
-        {titre}
-      </Typography>
-      <ToggleButtonGroup
-        exclusive
-        color="primary"
-        value={valeur}
-        aria-label={titre}
-        onChange={(_, v: T | null) => v && changer(() => onChange(v))}
-        sx={{ flexWrap: 'wrap', gap: 1 }}
-      >
-        {options.map(([v, texte, , detail]) => (
-          <ToggleButton key={v} value={v} sx={styleChoix}>
-            <Box>
-              {texte}
-              {detail && (
-                <Typography
-                  component="span"
-                  display="block"
-                  fontSize={13}
-                  whiteSpace="pre-line"
-                >
-                  {detail}
-                </Typography>
-              )}
-            </Box>
-          </ToggleButton>
-        ))}
-      </ToggleButtonGroup>
-      {options.map(
-        ([v, , aide]) =>
-          v === valeur &&
-          aide && (
-            <Typography key={v} variant="body2" color="text.secondary" mt={1}>
-              {aide}
-            </Typography>
-          )
-      )}
-    </Box>
-  );
-
   const prevu = estimations[poids];
 
   return (
@@ -271,12 +217,7 @@ export default function ConvertirVideo() {
               restant === null ? '' : ` Encore ${environ(restant)}.`
             } Gardez cette page affichée.`}
           />
-          {resultat && source && (
-            <Typography variant="body2" color="text.secondary" mt={1}>
-              {taille(source.size)} au départ, {taille(resultat.size)}{' '}
-              maintenant.
-            </Typography>
-          )}
+          <BilanPoids avant={source} apres={resultat} />
         </PanneauResultat>
       </Grid>
       <Grid item xs={12} sx={{ order: { xs: 2, md: 3 } }}>
@@ -290,15 +231,22 @@ export default function ConvertirVideo() {
             gap: 2.5
           }}
         >
-          {choix('Format', format, FORMATS, (f) => {
-            setFormat(f);
-            setEstimations({});
-            setSurDemande(false);
-          })}
-          {choix(
-            'Compression',
-            poids,
-            POIDS.map(([p, texte, aide]) => {
+          <Pastilles
+            titre="Format"
+            valeur={format}
+            options={FORMATS}
+            onChange={(f) =>
+              changer(() => {
+                setFormat(f);
+                setEstimations({});
+                setSurDemande(false);
+              })
+            }
+          />
+          <Pastilles
+            titre="Compression"
+            valeur={poids}
+            options={POIDS.map(([p, texte, aide]): Option<Poids> => {
               const e = estimations[p];
               const detail = e
                 ? `${poidsPrevu(e)}\n${lireTemps(e.secondes)}`
@@ -308,9 +256,9 @@ export default function ConvertirVideo() {
                     ? 'très long'
                     : 'calcul...';
               return [p, texte, aide, source && !enCours ? detail : undefined];
-            }),
-            setPoids
-          )}
+            })}
+            onChange={(p) => changer(() => setPoids(p))}
+          />
           {source && !enCours && !resultat && (
             <Box role="status">
               <Typography>

@@ -29,6 +29,32 @@ export const EN_DUR: Record<string, Remplacements> = {
   'src/pages/tools/converters/video-to-gif/meta.ts': {
     code: [["import('./index')", "import('../../../../famille/video-en-gif')"]]
   },
+  'src/pages/tools/video/trim/meta.ts': {
+    code: [
+      ["import('./index')", "import('../../../../famille/decouper-video')"]
+    ]
+  },
+  'src/pages/tools/audio/extract-audio/meta.ts': {
+    code: [
+      [
+        "import('./index')",
+        "import('../../../../famille/convertir-audio/Extraire')"
+      ]
+    ]
+  },
+  'src/pages/tools/audio/change-speed/meta.ts': {
+    code: [
+      [
+        "import('./index')",
+        "import('../../../../famille/convertir-audio/Vitesse')"
+      ]
+    ]
+  },
+  'src/pages/tools/video/gif/images-to-gif/meta.ts': {
+    code: [
+      ["import('./index')", "import('../../../../../famille/images-en-gif')"]
+    ]
+  },
   'src/pages/tools/audio/trim/meta.ts': {
     code: [
       ["import('./index')", "import('../../../../famille/decouper-audio')"]
@@ -727,34 +753,44 @@ export const EN_DUR: Record<string, Remplacements> = {
         'La largeur et la hauteur doivent être positives'
     }
   },
-  [o + 'video/trim/service.ts']: {
+  [o + 'video/change-speed/index.tsx']: {
     code: [
-      // Défaut de l'auteur : avec -ss après -i, l'image disparaît jusqu'à la
-      // prochaine image clé (parfois toute la vidéo). Avant -i, elle est gardée.
       [
-        `      '-i',
-      inputName,
-      '-ss',
-      start.toString(),
-      '-to',
-      end.toString(),
-`,
-        `      '-ss',
-      start.toString(),
-      '-to',
-      end.toString(),
-      '-i',
-      inputName,
-`
+        "import debounce from 'lodash/debounce';",
+        "import debounce from 'lodash/debounce';\nimport Pastilles from '../../../../famille/Pastilles';\nimport Poids from '../../../../famille/Poids';\nimport { VITESSES } from '../../../../famille/vitesses';"
+      ],
+      ["title: t('changeSpeed.options')", "title: 'Vitesse'"],
+      [
+        `        <Box>
+          <Typography variant="body2" color="text.secondary" gutterBottom>
+            {t('changeSpeed.speedLabel')} {values.speed}
+          </Typography>
+          <Slider
+            value={values.speed}
+            onChange={(_, value) =>
+              updateField('speed', Array.isArray(value) ? value[0] : value)
+            }
+            min={0.25}
+            max={4}
+            step={0.25}
+            valueLabelDisplay="auto"
+            valueLabelFormat={(value) => \`x \${value}\`}
+            sx={{ mt: 1 }}
+          />
+        </Box>`,
+        `        <Pastilles
+          nom="Vitesse"
+          valeur={values.speed}
+          options={VITESSES}
+          onChange={(v) => updateField('speed', v)}
+        />`
+      ],
+      ['<ToolFileResult\n', '<><ToolFileResult\n'],
+      [
+        '          extension="mp4"\n        />',
+        '          extension="mp4"\n        />{!loading && <Poids avant={input} apres={result} />}</>'
       ]
     ]
-  },
-  [o + 'video/trim/index.tsx']: {
-    textes: {
-      'Start time must be positive': 'Le début doit être positif',
-      'End time must be greater than start time':
-        'La fin doit être après le début'
-    }
   },
   [o + 'video/merge-video/index.tsx']: {
     code: [['title: `${title} ?`', "title: 'À quoi sert cet outil ?'"]]
@@ -1014,6 +1050,14 @@ export const EN_DUR: Record<string, Remplacements> = {
               updateField('cropHeight', String(cote));
               updateField('cropShape', 'circular');
             }}`
+      ],
+      [
+        "import SimpleRadio from '@components/options/SimpleRadio';",
+        "import SimpleRadio from '@components/options/SimpleRadio';\nimport Poids from '../../../../../famille/Poids';"
+      ],
+      [
+        "<ToolFileResult title={'Cropped image'} value={result} />",
+        "<><ToolFileResult title={'Image recadrée'} value={result} /><Poids avant={input} apres={result} /></>"
       ]
     ],
     textes: {
@@ -1038,7 +1082,6 @@ export const EN_DUR: Record<string, Remplacements> = {
         "Garder un rond, ou un ovale en étirant le cadre. L'image sort en PNG, avec un tour transparent.",
       'Circular Crop Shape': 'Cercle',
       'Input image': 'Image de départ',
-      'Cropped image': 'Image recadrée',
       'Crop Image': 'À quoi sert cet outil ?',
       'This tool allows you to crop an image by specifying the position, size, and shape of the crop area. You can choose between rectangular or circular cropping.':
         "Cet outil garde seulement une partie de l'image. Déplacez le cadre directement sur l'image, ou saisissez sa position et sa taille."

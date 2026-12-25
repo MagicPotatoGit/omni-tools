@@ -7,13 +7,12 @@ import {
   Toolbar,
   Tooltip
 } from '@mui/material';
-import { alpha } from '@mui/material/styles';
 import { Icon } from '@iconify/react';
 import { Link, useLocation, useNavigationType } from 'react-router-dom';
 import type { Mode } from 'components/App';
 import { tools } from '@tools/index';
 import { CATEGORIES, NOM_SITE } from './config';
-import Tuile from './Tuile';
+import logo from './logo.svg';
 import { POLICE, POLICE_TITRE } from './theme';
 
 const MODES: Record<Mode, { icone: string; texte: string }> = {
@@ -23,14 +22,6 @@ const MODES: Record<Mode, { icone: string; texte: string }> = {
 };
 /** Hauteur de la barre d'onglets du téléphone */
 const ONGLETS = 64;
-const VERRE = {
-  backgroundColor: (t: { palette: { background: { default: string } } }) =>
-    alpha(t.palette.background.default, 0.8),
-  backgroundImage: 'none',
-  backdropFilter: 'saturate(180%) blur(20px)',
-  WebkitBackdropFilter: 'saturate(180%) blur(20px)'
-} as const;
-
 /** Barre du haut, et onglets en bas de l'écran sur téléphone et tablette */
 export default function Barre({
   mode,
@@ -63,21 +54,10 @@ export default function Barre({
             fontFamily: `${POLICE_TITRE} !important`,
             fontWeight: '700 !important'
           },
-          // Fond doux, immobile derrière la page
-          'body::before': {
-            content: '""',
-            position: 'fixed',
-            inset: 0,
-            zIndex: -1,
-            background:
-              theme.palette.mode === 'dark'
-                ? 'linear-gradient(170deg, #191E35 30%, #33274C)'
-                : 'linear-gradient(170deg, #E9E1EA 30%, #F4DED3)'
-          },
           'body code, body pre, body .monaco-editor *': {
             fontFamily: 'ui-monospace, Consolas, monospace !important'
           },
-          html: { scrollPaddingTop: 76 },
+          html: { scrollPaddingTop: 92 },
           '#tool iframe': { border: 0, borderRadius: 20 },
           body: {
             WebkitTapHighlightColor: 'transparent',
@@ -100,7 +80,8 @@ export default function Barre({
         position="sticky"
         elevation={0}
         sx={{
-          ...VERRE,
+          bgcolor: 'background.default',
+          backgroundImage: 'none',
           pt: 'env(safe-area-inset-top)',
           color: 'text.primary'
         }}
@@ -112,7 +93,7 @@ export default function Barre({
             width: '100%',
             maxWidth: 1200,
             mx: 'auto',
-            minHeight: { xs: 52, md: 64 }
+            minHeight: { xs: 60, md: 80 }
           }}
         >
           {retour && (
@@ -135,61 +116,102 @@ export default function Barre({
           <Box
             component={Link}
             to="/"
+            aria-label={`${NOM_SITE}, accueil`}
             sx={{
               display: { xs: retour ? 'none' : 'flex', md: 'flex' },
               alignItems: 'center',
               gap: 1.25,
+              flex: { md: '1 0 0' },
               '&&': { color: 'text.primary' },
               textDecoration: 'none',
               whiteSpace: 'nowrap',
-              fontSize: 17,
+              fontSize: 'min(19px, 5vw)',
               fontWeight: 700
             }}
           >
-            <Tuile icone="mdi:toolbox" cote={32} />
-            {NOM_SITE}
+            <Box
+              component="img"
+              src={logo}
+              alt=""
+              sx={{ width: { xs: 46, md: 60 }, height: { xs: 46, md: 60 } }}
+            />
+            {/* Sur ordinateur, le logo suffit : les catégories sont au centre */}
+            <Box
+              component="span"
+              sx={{
+                display: { md: 'none' },
+                fontFamily: `${POLICE_TITRE} !important`
+              }}
+            >
+              {NOM_SITE}
+            </Box>
           </Box>
           <Box
             component="nav"
             aria-label="Catégories"
-            sx={{ display: { xs: 'none', md: 'flex' }, gap: 0.5, ml: 'auto' }}
+            sx={{
+              display: { xs: 'none', md: 'flex' },
+              gap: 0.25,
+              p: 0.625,
+              borderRadius: '28px',
+              bgcolor: 'background.paper'
+            }}
           >
-            {CATEGORIES.map(({ type, titre }) => (
+            {CATEGORIES.map(({ type, titre, icone, accent }) => (
               <Box
                 key={type}
                 component={Link}
                 to={`/categories/${type}`}
                 aria-current={active?.type === type ? 'page' : undefined}
                 sx={{
-                  px: 1.75,
-                  py: 1,
-                  borderRadius: 99,
-                  fontSize: 15,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 1,
+                  minHeight: 44,
+                  px: 2.25,
+                  borderRadius: '22px',
+                  fontSize: 16,
                   fontWeight: 600,
                   textDecoration: 'none',
                   '&&': {
-                    color:
-                      active?.type === type ? 'primary.main' : 'text.primary'
+                    color: active?.type === type ? '#fff' : 'text.primary'
                   },
-                  bgcolor:
-                    active?.type === type ? 'action.selected' : 'transparent',
-                  '&:hover': { bgcolor: 'action.hover' }
+                  bgcolor: active?.type === type ? accent[0] : 'transparent',
+                  transition: 'background-color .15s',
+                  '&:hover': {
+                    bgcolor: active?.type === type ? accent[0] : 'action.hover'
+                  }
                 }}
               >
+                <Icon icon={icone} fontSize={20} />
                 {titre}
               </Box>
             ))}
           </Box>
-          <Tooltip title={texte}>
-            <IconButton
-              color="inherit"
-              onClick={onChangeMode}
-              aria-label={`${texte}. Changer`}
-              sx={{ width: 44, height: 44, mr: -1 }}
-            >
-              <Icon icon={icone} fontSize={24} />
-            </IconButton>
-          </Tooltip>
+          <Box
+            sx={{
+              display: 'flex',
+              justifyContent: 'flex-end',
+              flex: { md: '1 0 0' },
+              ml: 'auto'
+            }}
+          >
+            <Tooltip title={texte}>
+              <IconButton
+                color="inherit"
+                onClick={onChangeMode}
+                aria-label={`${texte}. Changer`}
+                sx={{
+                  width: 46,
+                  height: 46,
+                  bgcolor: 'background.paper',
+                  '&:hover': { bgcolor: 'background.hover' }
+                }}
+              >
+                <Icon icon={icone} fontSize={23} />
+              </IconButton>
+            </Tooltip>
+          </Box>
         </Toolbar>
       </AppBar>
       <Box
@@ -206,8 +228,7 @@ export default function Barre({
           mx: 'auto',
           px: 0.75,
           borderRadius: '32px',
-          bgcolor: (t) => (t.palette.mode === 'dark' ? '#3A4066' : '#3B3563'),
-          boxShadow: '0 8px 24px rgba(30,20,60,.35)'
+          bgcolor: (t) => (t.palette.mode === 'dark' ? '#3A4066' : '#3B3563')
         }}
       >
         {[{ type: '', titre: 'Accueil', icone: 'mdi:home' }, ...CATEGORIES].map(

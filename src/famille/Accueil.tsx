@@ -55,7 +55,6 @@ export default function Accueil({ categorie }: { categorie?: ToolCategory }) {
           borderRadius: '28px',
           px: 2.5,
           bgcolor: 'background.paper',
-          boxShadow: 8,
           '& fieldset': { borderColor: 'transparent' }
         }
       }}

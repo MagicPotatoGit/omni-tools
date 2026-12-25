@@ -28,7 +28,7 @@ export const EN_DUR: Record<string, Remplacements> = {
     code: [
       [
         "mb={1} fontSize={30} color={'primary'}",
-        'component="h2" mb={1.25} fontSize={20} fontWeight={700}'
+        'component="h2" mb={1.5} fontSize={16} fontWeight={700} color="text.secondary"'
       ]
     ]
   },
@@ -38,13 +38,18 @@ export const EN_DUR: Record<string, Remplacements> = {
         "import InputFooter from './InputFooter';",
         "import InputFooter from '../../famille/PiedEntree';\nimport ZoneFichier from '../../famille/ZoneFichier';"
       ],
+      ["bgcolor: 'background.paper'", "bgcolor: 'action.hover'"],
+      [
+        '                  border: 1,\n                  borderRadius: 1,',
+        "                  bgcolor: 'background.paper',\n                  borderRadius: '16px',"
+      ],
       [
         "          boxShadow: '5',",
         '          boxShadow: value?.length ? 1 : 0,'
       ],
       [
         "borderColor: isDragging ? 'primary.main' : undefined",
-        "borderColor: isDragging ? 'primary.main' : 'divider'"
+        "borderColor: isDragging ? 'primary.main' : 'transparent'"
       ],
       [
         'borderWidth: isDragging ? 2 : undefined',
@@ -70,13 +75,18 @@ export const EN_DUR: Record<string, Remplacements> = {
         "import InputFooter from './InputFooter';",
         "import InputFooter from '../../famille/PiedEntree';\nimport ZoneFichier from '../../famille/ZoneFichier';"
       ],
+      ["bgcolor: 'background.paper'", "bgcolor: 'action.hover'"],
+      [
+        '                  border: 1,\n                  borderRadius: 1,',
+        "                  bgcolor: 'background.paper',\n                  borderRadius: '16px',"
+      ],
       [
         "          boxShadow: '5',",
         '          boxShadow: value?.length ? 1 : 0,'
       ],
       [
         "borderColor: isDragging ? 'primary.main' : undefined",
-        "borderColor: isDragging ? 'primary.main' : 'divider'"
+        "borderColor: isDragging ? 'primary.main' : 'transparent'"
       ],
       [
         'borderWidth: isDragging ? 2 : undefined',
@@ -102,13 +112,18 @@ export const EN_DUR: Record<string, Remplacements> = {
         "import InputFooter from './InputFooter';",
         "import InputFooter from '../../famille/PiedEntree';\nimport ZoneFichier from '../../famille/ZoneFichier';"
       ],
+      ["bgcolor: 'background.paper'", "bgcolor: 'action.hover'"],
+      [
+        '                  border: 1,\n                  borderRadius: 1,',
+        "                  bgcolor: 'background.paper',\n                  borderRadius: '16px',"
+      ],
       [
         "          boxShadow: '5',",
         '          boxShadow: value?.length ? 1 : 0,'
       ],
       [
         "borderColor: isDragging ? 'primary.main' : undefined",
-        "borderColor: isDragging ? 'primary.main' : 'divider'"
+        "borderColor: isDragging ? 'primary.main' : 'transparent'"
       ],
       [
         'borderWidth: isDragging ? 2 : undefined',
@@ -134,13 +149,18 @@ export const EN_DUR: Record<string, Remplacements> = {
         "import InputFooter from './InputFooter';",
         "import InputFooter from '../../famille/PiedEntree';\nimport ZoneFichier from '../../famille/ZoneFichier';"
       ],
+      ["bgcolor: 'background.paper'", "bgcolor: 'action.hover'"],
+      [
+        '                  border: 1,\n                  borderRadius: 1,',
+        "                  bgcolor: 'background.paper',\n                  borderRadius: '16px',"
+      ],
       [
         "          boxShadow: '5',",
         '          boxShadow: value?.length ? 1 : 0,'
       ],
       [
         'borderColor: isDragging ? theme.palette.primary.main : undefined',
-        "borderColor: isDragging ? 'primary.main' : 'divider'"
+        "borderColor: isDragging ? 'primary.main' : 'transparent'"
       ],
       [
         'borderWidth: isDragging ? 2 : 1',
@@ -166,29 +186,53 @@ export const EN_DUR: Record<string, Remplacements> = {
       ['fontSize={20}>{description}', 'color="text.secondary">{description}']
     ]
   },
-  'src/components/examples/ToolExamples.tsx': {
+  'src/components/ToolContent.tsx': {
     code: [
       [
-        "mb={2} fontSize={30} color={'primary'}",
-        'mb={1.5} fontSize={20} fontWeight={700}'
+        "import ToolInputAndResult from '@components/ToolInputAndResult';",
+        "import ToolInputAndResult from '../famille/Panneaux';"
       ],
       [
-        "mb={2} fontSize={30} color={'secondary'}",
-        'mb={1.5} fontSize={20} color="text.secondary"'
+        'import ToolExamples, {\n  CardExampleType\n} from',
+        "import ToolExamples from '../famille/Exemples';\nimport { CardExampleType } from"
+      ],
+      [
+        '                  <Separator backgroundColor="#5581b5" margin="50px" />\n',
+        ''
       ]
     ]
   },
+
   'src/components/options/ToolOptions.tsx': {
     code: [
-      ['        padding: 2,', '        padding: { xs: 2, md: 2.5 },'],
+      [
+        '        borderRadius: 2,\n        padding: 2,',
+        "        borderRadius: { xs: '28px', md: '36px' },\n        padding: { xs: 2.25, md: 3.5 },\n        ...styleReglages,"
+      ],
+      [
+        'import ToolOptionGroups, {',
+        "import { styleReglages } from '../../famille/Choix';\nimport ToolOptionGroups, {"
+      ],
+      // Chaque groupe a déjà son titre
+      [
+        "<Stack direction={'row'} spacing={1} alignItems={'center'}>",
+        "<Stack sx={{ display: 'none' }}>"
+      ],
+      ['<Box mt={2}>', '<Box>'],
       ['        <SettingsIcon />\n', ''],
       // Cet espacement décalait les réglages vers la droite
-      ["<Stack direction={'row'} spacing={2}>", "<Stack direction={'row'}>"],
-      ['fontSize={22}', 'component="h2" fontSize={20} fontWeight={700}']
+      ["<Stack direction={'row'} spacing={2}>", "<Stack direction={'row'}>"]
     ]
   },
   'src/components/options/ToolOptionGroups.tsx': {
-    code: [['fontSize={22}', 'fontSize={16} fontWeight={600}']]
+    code: [
+      ['fontSize={22}', 'component="h2" fontSize={18} fontWeight={700}'],
+      // Un ou deux groupes prennent toute la largeur
+      [
+        'md={vertical ? 12 : 4}',
+        'md={vertical || groups.length === 1 ? 12 : groups.length === 2 ? 6 : 4}'
+      ]
+    ]
   },
   'src/components/options/CheckboxWithDesc.tsx': {
     code: [
@@ -201,15 +245,12 @@ export const EN_DUR: Record<string, Remplacements> = {
   'src/components/options/SimpleRadio.tsx': {
     code: [
       [
-        "sx={{ mt: 2, mb: 1, cursor: 'pointer' }}",
-        "sx={{ mt: 1, mb: 0.75, minHeight: 52, pr: 2, borderRadius: '16px', cursor: 'pointer', bgcolor: checked ? 'action.selected' : 'action.hover' }}"
-      ],
-      [
-        'ml={2} fontSize={globalDescriptionFontSize}',
-        'ml={1.5} mb={1.5} color="text.secondary" fontSize={globalDescriptionFontSize + 1}'
+        'export default SimpleRadio;',
+        "export { default } from '../../famille/Choix';"
       ]
     ]
   },
+
   'src/components/options/TextFieldWithDesc.tsx': {
     code: [['fontSize={12}', 'fontSize={13} color="text.secondary"']]
   },
@@ -263,13 +304,19 @@ export const EN_DUR: Record<string, Remplacements> = {
         "import InputFooter from './InputFooter';",
         "import InputFooter from '../../famille/PiedEntree';\nimport ZoneFichier from '../../famille/ZoneFichier';"
       ],
+      ["bgcolor: 'background.paper'", "bgcolor: 'action.hover'"],
       ["          boxShadow: '5',", '          boxShadow: preview ? 1 : 0,'],
       [
         'borderColor: isDragging ? theme.palette.primary.main : undefined',
-        "borderColor: isDragging ? 'primary.main' : 'divider'"
+        "borderColor: isDragging ? 'primary.main' : 'transparent'"
       ],
       ['borderWidth: isDragging ? 2 : 1', 'borderWidth: preview ? 0 : 2'],
       ["borderStyle: isDragging ? 'dashed' : 'solid'", "borderStyle: 'dashed'"],
+      // Le damier gris jurait avec le panneau
+      [
+        "theme.palette.mode === 'dark' ? null : `url(${greyPattern})`",
+        "'none'"
+      ],
       ['backgroundImage:', 'borderRadius: 2, backgroundImage:'],
       ['              padding: 5,\n', ''],
       [
@@ -312,7 +359,11 @@ export const EN_DUR: Record<string, Remplacements> = {
     code: [
       [
         "import InputFooter from './InputFooter';",
-        "import InputFooter from '../../famille/PiedEntree';"
+        "import InputFooter from '../../famille/PiedEntree';\nimport { styleTexte } from '../../famille/styles';"
+      ],
+      [
+        "          '&.MuiTextField-root': {\n            backgroundColor: 'background.paper'\n          }",
+        '          ...styleTexte(value)'
       ],
       [
         '<InputFooter handleCopy={handleCopy} handleImport={handleImportClick} />',
@@ -345,7 +396,7 @@ export const EN_DUR: Record<string, Remplacements> = {
       ],
       [
         '          height: globalInputHeight,\n          border: preview ? 0 : 1,',
-        "          height: preview || loading ? globalInputHeight : { xs: 110, md: globalInputHeight },\n          border: preview ? 0 : 1,\n          borderColor: 'divider',"
+        '          height: preview || loading ? globalInputHeight : { xs: 110, md: globalInputHeight },\n          border: 0,'
       ],
       ['backgroundImage:', 'borderRadius: 2, backgroundImage:'],
       ["          boxShadow: '5',", '          boxShadow: preview ? 1 : 0,'],
@@ -382,8 +433,21 @@ export const EN_DUR: Record<string, Remplacements> = {
   'src/components/result/ToolTextResult.tsx': {
     code: [
       [
+        '<ResultFooter handleCopy',
+        '<ResultFooter texte disabled={!value} handleCopy'
+      ],
+      [
         "import ResultFooter from './ResultFooter';",
-        "import ResultFooter from '../../famille/PiedResultat';"
+        "import ResultFooter from '../../famille/PiedResultat';\nimport { styleTexte } from '../../famille/styles';"
+      ],
+      [
+        "            '&.MuiTextField-root': {\n              backgroundColor: 'background.paper'\n            }",
+        '            ...styleTexte(value)'
+      ],
+      // Un résultat vide se dit, au lieu d'un cadre blanc
+      [
+        '          fullWidth\n',
+        '          fullWidth\n          placeholder="Le résultat s’affichera ici"\n'
       ]
     ],
     textes: { Result: 'Résultat' }
@@ -445,6 +509,32 @@ export const EN_DUR: Record<string, Remplacements> = {
   },
   [o + 'number/number-to-words/index.tsx']: {
     code: [
+      [
+        "import CheckboxWithDesc from '@components/options/CheckboxWithDesc';",
+        "import Choix from '../../../../famille/Choix';"
+      ],
+      // Deux pastilles plutôt qu'un interrupteur
+      [
+        `              <CheckboxWithDesc
+                title={t('numberToWords.options.uppercase')}
+                description={t('numberToWords.options.uppercaseDescription')}
+                checked={values.uppercase}
+                onChange={(value) => updateField('uppercase', value)}
+              />
+`,
+        `              <Choix
+                title="Minuscules"
+                checked={!values.uppercase}
+                onClick={() => updateField('uppercase', false)}
+              />
+              <Choix
+                title="MAJUSCULES"
+                description={t('numberToWords.options.uppercaseDescription')}
+                checked={values.uppercase}
+                onClick={() => updateField('uppercase', true)}
+              />
+`
+      ],
       [
         `              <CheckboxWithDesc
                 title={t('numberToWords.options.useAnd')}
@@ -857,7 +947,25 @@ export const EN_DUR: Record<string, Remplacements> = {
       'Percentage must be at most 1000%':
         'Le pourcentage doit être au plus 1000 %',
       'Percentage is required': 'Indiquez le pourcentage'
-    }
+    },
+    code: [
+      [
+        "import SimpleRadio from '@components/options/SimpleRadio';",
+        "import SimpleRadio from '@components/options/SimpleRadio';\nimport Curseur from '../../../../../famille/Curseur';"
+      ],
+      [
+        `              <Box>
+                <TextFieldWithDesc
+                  value={values.percentage}`,
+        `              <Box>
+                <Curseur
+                  valeur={values.percentage}
+                  onChange={(val) => updateField('percentage', val)}
+                />
+                <TextFieldWithDesc
+                  value={values.percentage}`
+      ]
+    ]
   },
   [o + 'image/generic/crop/index.tsx']: {
     textes: {

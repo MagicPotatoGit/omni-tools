@@ -25,8 +25,7 @@ export default function CarteOutil({
         alignItems: 'center',
         bgcolor: 'background.paper',
         borderRadius: { xs: 0, sm: '20px' },
-        boxShadow: { xs: 0, sm: 1 },
-        transition: 'transform .15s, box-shadow .15s',
+        transition: 'transform .15s, background-color .15s',
         // Sur téléphone, un trait fin entre deux lignes, aligné sur le texte
         '&:not(:last-of-type)::after': {
           content: '""',
@@ -40,7 +39,10 @@ export default function CarteOutil({
         },
         '&:active': { bgcolor: 'background.hover' },
         '@media (hover: hover) and (min-width: 600px)': {
-          '&:hover': { transform: 'translateY(-2px)', boxShadow: 8 }
+          '&:hover': {
+            transform: 'translateY(-2px)',
+            bgcolor: 'background.hover'
+          }
         }
       }}
     >

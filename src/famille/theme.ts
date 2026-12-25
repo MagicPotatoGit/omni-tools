@@ -19,10 +19,10 @@ const creer = (
   const teinteSite = sombre ? vif : clair;
   // Texte blanc dessus : assez foncé pour rester lisible
   const plein = clair;
-  const douce = sombre ? 'none' : '0 2px 10px rgba(70,45,90,.07)';
+  // Aucune ombre sur les panneaux : seuls les menus flottent
   const portee = sombre
     ? '0 8px 30px rgba(0,0,0,.5)'
-    : '0 8px 28px rgba(70,45,90,.18)';
+    : '0 8px 28px rgba(60,40,50,.16)';
   const base = createTheme({
     shape: { borderRadius: 10 },
     typography: {
@@ -42,27 +42,25 @@ const creer = (
       success: { main: sombre ? '#30D158' : '#248A3D' },
       action: {
         selected: alpha(teinteSite, 0.2),
-        hover: sombre ? 'rgba(200,200,255,.09)' : 'rgba(70,45,90,.07)'
+        hover: sombre ? 'rgba(200,200,255,.09)' : 'rgba(110,75,40,.11)'
       },
-      divider: sombre ? 'rgba(255,255,255,.13)' : 'rgba(60,45,90,.15)',
+      divider: sombre ? 'rgba(255,255,255,.13)' : 'rgba(80,55,40,.16)',
       text: sombre
         ? { primary: '#F7F3F6', secondary: '#B9B3CC' }
-        : { primary: '#2B2650', secondary: '#5C5673' },
+        : { primary: '#2B2650', secondary: '#575170' },
       background: {
-        default: sombre ? '#191E35' : '#E9E1EA',
-        paper: sombre ? '#282D49' : '#FBF6F5',
-        hover: sombre ? '#323857' : '#F4EAEA',
-        lightSecondary: sombre ? '#282D49' : '#FBF6F5',
+        default: sombre ? '#1A1F37' : '#F1EBE4',
+        paper: sombre ? '#272C49' : '#FBF8F4',
+        hover: sombre ? '#323857' : '#F6F0E9',
+        lightSecondary: sombre ? '#272C49' : '#FBF8F4',
         darkSecondary: sombre ? '#3C5F8A' : '#5581b5'
       }
     }
   });
-  const gris = sombre ? 'rgba(150,150,190,.24)' : 'rgba(90,70,120,.14)';
+  const gris = sombre ? 'rgba(150,150,190,.24)' : 'rgba(110,75,40,.16)';
   return createTheme(base, {
     // Les ombres marquées de l'auteur deviennent un simple relief
-    shadows: base.shadows.map((ombre, i) =>
-      i === 0 ? ombre : i <= 5 ? douce : portee
-    ),
+    shadows: base.shadows.map((_, i) => (i <= 5 ? 'none' : portee)),
     components: {
       MuiPaper: { styleOverrides: { root: { backgroundImage: 'none' } } },
       MuiMenu: { styleOverrides: { paper: { borderRadius: 14 } } },
@@ -142,7 +140,7 @@ const creer = (
           track: {
             borderRadius: 16,
             opacity: 1,
-            backgroundColor: sombre ? '#4A5075' : '#CFC4D3'
+            backgroundColor: sombre ? '#4A5075' : '#CDBFB2'
           }
         }
       },
@@ -171,6 +169,47 @@ export const themeCategorie = (type: string, sombre: boolean): Theme => {
   if (!theme) {
     theme = creer(sombre, CATEGORIES.find((c) => c.type === type)?.accent);
     parCategorie.set(cle, theme);
+  }
+  return theme;
+};
+
+const VOILE = 'rgba(255,255,255,.2)';
+const parResultat = new Map<string, Theme>();
+/** Sur le panneau coloré du résultat : textes blancs et bouton blanc */
+export const themeResultat = (type: string): Theme => {
+  let theme = parResultat.get(type);
+  if (!theme) {
+    const encre = CATEGORIES.find((c) => c.type === type)?.degrade[1];
+    const inactif = { backgroundColor: VOILE, color: 'rgba(255,255,255,.75)' };
+    theme = createTheme(themeCategorie(type, true), {
+      palette: {
+        primary: { main: '#fff', dark: encre },
+        text: { primary: '#fff', secondary: 'rgba(255,255,255,.92)' },
+        action: { hover: VOILE, selected: VOILE },
+        divider: 'rgba(255,255,255,.35)',
+        background: { paper: 'rgba(255,255,255,.14)' }
+      },
+      components: {
+        MuiButton: {
+          styleOverrides: {
+            contained: {
+              color: encre,
+              backgroundColor: '#fff',
+              '&:hover': { backgroundColor: '#fff' },
+              '&.Mui-disabled': inactif
+            },
+            outlined: {
+              border: 0,
+              color: '#fff',
+              backgroundColor: VOILE,
+              '&:hover': { border: 0, backgroundColor: 'rgba(255,255,255,.3)' },
+              '&.Mui-disabled': { border: 0, ...inactif }
+            }
+          }
+        }
+      }
+    });
+    parResultat.set(type, theme);
   }
   return theme;
 };

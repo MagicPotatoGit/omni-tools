@@ -12,6 +12,7 @@ import ToolVideoInput from '@components/input/ToolVideoInput';
 import ToolFileResult from '@components/result/ToolFileResult';
 import { CustomSnackBarContext } from '../../contexts/CustomSnackBarContext';
 import { useEcranAllume } from '../ecran';
+import { PanneauEntree, PanneauResultat } from '../Panneaux';
 import { styleBouton, styleChoix } from '../styles';
 import {
   arreterCalculs,
@@ -242,49 +243,54 @@ export default function ConvertirVideo() {
   const prevu = estimations[poids];
 
   return (
-    <Grid id="tool" container spacing={2}>
-      <Grid item xs={12} md={6}>
-        <ToolVideoInput
-          value={source}
-          onChange={(fichier) =>
-            changer(() => {
-              setSource(fichier);
-              setEstimations({});
-              setSurDemande(false);
-            })
-          }
-          accept={ACCEPTE}
-          title="Vidéo de départ"
-        />
-        {source && (
-          <Typography variant="body2" color="text.secondary" mt={1}>
-            {source.name}, {taille(source.size)}.
-            {source.size > GROS_FICHIER &&
-              " C'est une grosse vidéo : la conversion sera longue et peut échouer, surtout sur téléphone."}
-          </Typography>
-        )}
+    <Grid id="tool" container spacing={{ xs: 1.25, md: 1.75 }}>
+      <Grid item xs={12} md={6} display="grid">
+        <PanneauEntree>
+          <ToolVideoInput
+            value={source}
+            onChange={(fichier) =>
+              changer(() => {
+                setSource(fichier);
+                setEstimations({});
+                setSurDemande(false);
+              })
+            }
+            accept={ACCEPTE}
+            title="Vidéo de départ"
+          />
+          {source && (
+            <Typography variant="body2" color="text.secondary" mt={1}>
+              {source.name}, {taille(source.size)}.
+              {source.size > GROS_FICHIER &&
+                " C'est une grosse vidéo : la conversion sera longue et peut échouer, surtout sur téléphone."}
+            </Typography>
+          )}
+        </PanneauEntree>
       </Grid>
-      <Grid item xs={12} md={6} sx={{ order: { xs: 3, md: 2 } }}>
-        <ToolFileResult
-          title="Vidéo convertie"
-          value={resultat}
-          loading={enCours}
-          loadingText={`Conversion : ${progres ?? 0} %.${
-            restant === null ? '' : ` Encore ${environ(restant)}.`
-          } Gardez cette page affichée.`}
-        />
-        {resultat && source && (
-          <Typography variant="body2" color="text.secondary" mt={1}>
-            {taille(source.size)} au départ, {taille(resultat.size)} maintenant.
-          </Typography>
-        )}
+      <Grid item xs={12} md={6} display="grid" sx={{ order: { xs: 3, md: 2 } }}>
+        <PanneauResultat>
+          <ToolFileResult
+            title="Vidéo convertie"
+            value={resultat}
+            loading={enCours}
+            loadingText={`Conversion : ${progres ?? 0} %.${
+              restant === null ? '' : ` Encore ${environ(restant)}.`
+            } Gardez cette page affichée.`}
+          />
+          {resultat && source && (
+            <Typography variant="body2" color="text.secondary" mt={1}>
+              {taille(source.size)} au départ, {taille(resultat.size)}{' '}
+              maintenant.
+            </Typography>
+          )}
+        </PanneauResultat>
       </Grid>
       <Grid item xs={12} sx={{ order: { xs: 2, md: 3 } }}>
         <Paper
           elevation={0}
           sx={{
-            p: { xs: 2, md: 2.5 },
-            borderRadius: 2,
+            p: { xs: 2.25, md: 3.5 },
+            borderRadius: { xs: '28px', md: '36px' },
             display: 'flex',
             flexDirection: 'column',
             gap: 2.5

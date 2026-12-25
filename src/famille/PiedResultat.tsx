@@ -15,16 +15,19 @@ export default function PiedResultat({
   hideCopy,
   downloadLabel,
   fichiers = [],
-  extension
+  extension,
+  texte
 }: ComponentProps<typeof ResultFooter> & {
   fichiers?: File[];
   extension?: string;
+  /** Résultat écrit : le copier passe avant le télécharger */
+  texte?: boolean;
 }) {
   const aPartager = fichiers.map((f) => avecExtension(f, extension));
   return (
     <Box sx={styleRangee}>
       <Button
-        variant="contained"
+        variant={texte ? 'outlined' : 'contained'}
         disabled={disabled}
         onClick={handleDownload}
         startIcon={<DownloadIcon />}
@@ -37,11 +40,11 @@ export default function PiedResultat({
       )}
       {!hideCopy && (
         <Button
-          variant="outlined"
+          variant={texte ? 'contained' : 'outlined'}
           disabled={disabled}
           onClick={handleCopy}
           startIcon={<CopyIcon />}
-          sx={styleBouton}
+          sx={{ ...styleBouton, order: texte ? -1 : 0 }}
         >
           Copier
         </Button>

@@ -24,6 +24,7 @@ import { cropVideo } from '../pages/tools/video/crop-video/service';
 import { convertirPuce, type Cadre } from './convertir-video/puce';
 import { arreterCalculs, lireTemps } from './convertir-video/service';
 import { useEcranAllume } from './ecran';
+import { PanneauEntree, PanneauResultat } from './Panneaux';
 import { styleBouton, styleChoix, styleRangee } from './styles';
 
 const FORMES: [string, number | undefined][] = [
@@ -127,6 +128,11 @@ export default function RecadrerVideo() {
     return () => URL.revokeObjectURL(url);
   }, [source]);
 
+  // Le panneau du résultat vient d'apparaître : on l'amène à l'écran
+  useEffect(() => {
+    if (enCours) bas.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [enCours]);
+
   const arreter = () => {
     essai.current++;
     if (enCours) arreterCalculs();
@@ -172,7 +178,6 @@ export default function RecadrerVideo() {
     setEnCours(true);
     setProgres(0);
     setRestant(null);
-    bas.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     const depart = performance.now();
     try {
       const fichier = await recadrer(
@@ -205,186 +210,192 @@ export default function RecadrerVideo() {
   if (!source)
     return (
       <Box id="tool">
-        <ToolVideoInput
-          value={null}
-          onChange={changer}
-          title="Vidéo à recadrer"
-        />
+        <PanneauEntree>
+          <ToolVideoInput
+            value={null}
+            onChange={changer}
+            title="Vidéo à recadrer"
+          />
+        </PanneauEntree>
       </Box>
     );
 
   return (
     <Box id="tool">
-      <Typography mb={1.5}>
-        Déplacez le cadre et tirez ses coins, au doigt ou à la souris. Tout ce
-        qui est assombri sera coupé.
-      </Typography>
-      <ToggleButtonGroup
-        exclusive
-        color="primary"
-        value={forme}
-        aria-label="Forme du cadre"
-        disabled={!taille || enCours}
-        onChange={(_, v: string | null) => v && choisirForme(v)}
-        sx={{ flexWrap: 'wrap', gap: 1, mb: 2 }}
-      >
-        {FORMES.map(([nom]) => (
-          <ToggleButton key={nom} value={nom} sx={styleChoix}>
-            {nom}
-          </ToggleButton>
-        ))}
-      </ToggleButtonGroup>
-      <Box
-        sx={{
-          textAlign: 'center',
-          // Les bords du cadre restent faciles à attraper
-          px: 1.5,
-          '& .ReactCrop': {
-            '--rc-drag-handle-size': '18px',
-            '--rc-drag-handle-mobile-size': '30px',
-            '--rc-drag-handle-bg-colour': '#9C4480',
-            '--rc-border-color': '#fff',
-            touchAction: 'none',
-            maxWidth: '100%',
-            // La vidéo en hérite : elle tient entière à l'écran
-            maxHeight: '60vh'
-          }
-        }}
-      >
-        <ReactCrop
-          crop={zone}
-          onChange={(_, pourcent) => {
-            setZone(pourcent);
-            setResultat(null);
-          }}
-          aspect={rapport}
+      <PanneauEntree>
+        <Typography mb={1.5}>
+          Déplacez le cadre et tirez ses coins, au doigt ou à la souris. Tout ce
+          qui est assombri sera coupé.
+        </Typography>
+        <ToggleButtonGroup
+          exclusive
+          color="primary"
+          value={forme}
+          aria-label="Forme du cadre"
           disabled={!taille || enCours}
-          keepSelection
-          ruleOfThirds
-          minWidth={40}
-          minHeight={40}
-          ariaLabels={{
-            cropArea: 'Cadre : flèches du clavier pour le déplacer',
-            nwDragHandle: 'Coin en haut à gauche',
-            nDragHandle: 'Bord du haut',
-            neDragHandle: 'Coin en haut à droite',
-            eDragHandle: 'Bord de droite',
-            seDragHandle: 'Coin en bas à droite',
-            sDragHandle: 'Bord du bas',
-            swDragHandle: 'Coin en bas à gauche',
-            wDragHandle: 'Bord de gauche'
+          onChange={(_, v: string | null) => v && choisirForme(v)}
+          sx={{ flexWrap: 'wrap', gap: 1, mb: 2 }}
+        >
+          {FORMES.map(([nom]) => (
+            <ToggleButton key={nom} value={nom} sx={styleChoix}>
+              {nom}
+            </ToggleButton>
+          ))}
+        </ToggleButtonGroup>
+        <Box
+          sx={{
+            textAlign: 'center',
+            // Les bords du cadre restent faciles à attraper
+            px: 1.5,
+            '& .ReactCrop': {
+              '--rc-drag-handle-size': '18px',
+              '--rc-drag-handle-mobile-size': '30px',
+              '--rc-drag-handle-bg-colour': '#9C4480',
+              '--rc-border-color': '#fff',
+              touchAction: 'none',
+              maxWidth: '100%',
+              // La vidéo en hérite : elle tient entière à l'écran
+              maxHeight: '60vh'
+            }
           }}
         >
-          <video
-            ref={video}
-            src={adresse || undefined}
-            playsInline
-            muted
-            loop
-            preload="auto"
-            onLoadedMetadata={(e) => {
-              const v = e.currentTarget;
-              if (!v.videoWidth) return;
-              setTaille([v.videoWidth, v.videoHeight]);
-              // Tous les coins du cadre doivent être visibles à l'écran
-              requestAnimationFrame(() =>
-                v.scrollIntoView({ block: 'center' })
-              );
-              setDuree(Number.isFinite(v.duration) ? v.duration : 0);
-              // Sans cela, l'iPhone affiche un cadre vide avant la lecture
-              v.currentTime = Math.min(0.1, v.duration / 2 || 0);
+          <ReactCrop
+            crop={zone}
+            onChange={(_, pourcent) => {
+              setZone(pourcent);
+              setResultat(null);
             }}
-            onTimeUpdate={(e) => setInstant(e.currentTarget.currentTime)}
-            onPlay={() => setLecture(true)}
-            onPause={() => setLecture(false)}
-            onError={() => {
-              if (!adresse) return;
-              changer(null);
-              showSnackBar(
-                "Ce navigateur ne sait pas afficher cette vidéo. Passez-la d'abord dans « Convertir une vidéo ».",
-                'error'
-              );
+            aspect={rapport}
+            disabled={!taille || enCours}
+            keepSelection
+            ruleOfThirds
+            minWidth={40}
+            minHeight={40}
+            ariaLabels={{
+              cropArea: 'Cadre : flèches du clavier pour le déplacer',
+              nwDragHandle: 'Coin en haut à gauche',
+              nDragHandle: 'Bord du haut',
+              neDragHandle: 'Coin en haut à droite',
+              eDragHandle: 'Bord de droite',
+              seDragHandle: 'Coin en bas à droite',
+              sDragHandle: 'Bord du bas',
+              swDragHandle: 'Coin en bas à gauche',
+              wDragHandle: 'Bord de gauche'
             }}
-          />
-        </ReactCrop>
-      </Box>
-      {duree > 0 && (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, px: 1.5 }}>
-          <IconButton
-            color="primary"
-            aria-label={lecture ? 'Pause' : 'Lire la vidéo'}
-            onClick={() =>
-              lecture
-                ? video.current?.pause()
-                : video.current?.play().catch(() => {})
-            }
-            sx={{ width: 44, height: 44 }}
           >
-            {lecture ? <PauseIcon /> : <PlayIcon />}
-          </IconButton>
-          <Slider
-            aria-label="Moment de la vidéo"
-            min={0}
-            max={duree}
-            step={0.1}
-            value={Math.min(instant, duree)}
-            onChange={(_, v) => {
-              if (video.current) video.current.currentTime = v as number;
-              setInstant(v as number);
-            }}
-          />
+            <video
+              ref={video}
+              src={adresse || undefined}
+              playsInline
+              muted
+              loop
+              preload="auto"
+              onLoadedMetadata={(e) => {
+                const v = e.currentTarget;
+                if (!v.videoWidth) return;
+                setTaille([v.videoWidth, v.videoHeight]);
+                // Tous les coins du cadre doivent être visibles à l'écran
+                requestAnimationFrame(() =>
+                  v.scrollIntoView({ block: 'center' })
+                );
+                setDuree(Number.isFinite(v.duration) ? v.duration : 0);
+                // Sans cela, l'iPhone affiche un cadre vide avant la lecture
+                v.currentTime = Math.min(0.1, v.duration / 2 || 0);
+              }}
+              onTimeUpdate={(e) => setInstant(e.currentTarget.currentTime)}
+              onPlay={() => setLecture(true)}
+              onPause={() => setLecture(false)}
+              onError={() => {
+                if (!adresse) return;
+                changer(null);
+                showSnackBar(
+                  "Ce navigateur ne sait pas afficher cette vidéo. Passez-la d'abord dans « Convertir une vidéo ».",
+                  'error'
+                );
+              }}
+            />
+          </ReactCrop>
         </Box>
-      )}
-      <Box sx={{ ...styleRangee, alignItems: 'center' }}>
-        {enCours ? (
+        {duree > 0 && (
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, px: 1.5 }}>
+            <IconButton
+              color="primary"
+              aria-label={lecture ? 'Pause' : 'Lire la vidéo'}
+              onClick={() =>
+                lecture
+                  ? video.current?.pause()
+                  : video.current?.play().catch(() => {})
+              }
+              sx={{ width: 44, height: 44 }}
+            >
+              {lecture ? <PauseIcon /> : <PlayIcon />}
+            </IconButton>
+            <Slider
+              aria-label="Moment de la vidéo"
+              min={0}
+              max={duree}
+              step={0.1}
+              value={Math.min(instant, duree)}
+              onChange={(_, v) => {
+                if (video.current) video.current.currentTime = v as number;
+                setInstant(v as number);
+              }}
+            />
+          </Box>
+        )}
+        <Box sx={{ ...styleRangee, alignItems: 'center' }}>
+          {enCours ? (
+            <Button
+              variant="outlined"
+              color="error"
+              onClick={arreter}
+              sx={styleBouton}
+            >
+              Annuler
+            </Button>
+          ) : (
+            <Button
+              variant="contained"
+              disabled={!cadre}
+              onClick={lancer}
+              sx={styleBouton}
+            >
+              Recadrer
+            </Button>
+          )}
           <Button
-            variant="outlined"
             color="error"
-            onClick={arreter}
+            onClick={() => changer(null)}
+            startIcon={<CloseIcon />}
             sx={styleBouton}
           >
-            Annuler
+            Changer
           </Button>
-        ) : (
-          <Button
-            variant="contained"
-            disabled={!cadre}
-            onClick={lancer}
-            sx={styleBouton}
-          >
-            Recadrer
-          </Button>
-        )}
-        <Button
-          color="error"
-          onClick={() => changer(null)}
-          startIcon={<CloseIcon />}
-          sx={styleBouton}
-        >
-          Changer
-        </Button>
-        {cadre && (
-          <Typography variant="body2" color="text.secondary">
-            Image finale : {cadre.width} × {cadre.height}
-          </Typography>
-        )}
-      </Box>
-      <Box ref={bas} mt={3}>
+          {cadre && (
+            <Typography variant="body2" color="text.secondary">
+              Image finale : {cadre.width} × {cadre.height}
+            </Typography>
+          )}
+        </Box>
+      </PanneauEntree>
+      <Box ref={bas} mt={1.5}>
         {(enCours || resultat) && (
-          <ToolFileResult
-            title="Vidéo recadrée"
-            value={resultat}
-            loading={enCours}
-            loadingText={`Recadrage${
-              progres === null ? ' en cours' : ` : ${progres} %`
-            }.${
-              restant === null
-                ? ''
-                : ` Encore ${restant < 8 ? '' : 'environ '}${lireTemps(
-                    restant
-                  )}.`
-            } Gardez cette page affichée.`}
-          />
+          <PanneauResultat>
+            <ToolFileResult
+              title="Vidéo recadrée"
+              value={resultat}
+              loading={enCours}
+              loadingText={`Recadrage${
+                progres === null ? ' en cours' : ` : ${progres} %`
+              }.${
+                restant === null
+                  ? ''
+                  : ` Encore ${restant < 8 ? '' : 'environ '}${lireTemps(
+                      restant
+                    )}.`
+              } Gardez cette page affichée.`}
+            />
+          </PanneauResultat>
         )}
       </Box>
     </Box>

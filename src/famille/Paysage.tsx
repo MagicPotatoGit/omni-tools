@@ -6,6 +6,29 @@ const COLLINES = [
   'M0 180 Q120 132 240 170 T400 156 V200 H0Z'
 ];
 
+/** Collines en transparence, au bas d'un bloc coloré */
+export function Collines({ hauteur = '100%' }: { hauteur?: string }) {
+  return (
+    <Box
+      component="svg"
+      viewBox="0 0 400 200"
+      preserveAspectRatio="none"
+      aria-hidden
+      sx={{
+        position: 'absolute',
+        left: 0,
+        bottom: 0,
+        width: '100%',
+        height: hauteur
+      }}
+    >
+      {COLLINES.map((d, i) => (
+        <path key={d} d={d} fill="#1D1B42" opacity={0.1 + i * 0.05} />
+      ))}
+    </Box>
+  );
+}
+
 /** Collines et soleil en transparence, au fond d'un bandeau coloré */
 export default function Paysage({ soleil = 30 }: { soleil?: number }) {
   return (
@@ -23,17 +46,7 @@ export default function Paysage({ soleil = 30 }: { soleil?: number }) {
           boxShadow: '0 0 0 14px rgba(255,217,184,.1)'
         }}
       />
-      <Box
-        component="svg"
-        viewBox="0 0 400 200"
-        preserveAspectRatio="none"
-        aria-hidden
-        sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
-      >
-        {COLLINES.map((d, i) => (
-          <path key={d} d={d} fill="#1D1B42" opacity={0.1 + i * 0.05} />
-        ))}
-      </Box>
+      <Collines />
     </>
   );
 }

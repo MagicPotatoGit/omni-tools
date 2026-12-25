@@ -2,7 +2,6 @@ import { useState, useEffect, useRef } from 'react';
 import { Box, Button } from '@mui/material';
 import { PDFViewer } from '@embedpdf/react-pdf-viewer';
 import { useTranslation } from 'react-i18next';
-import { editeurPdf } from '../../../../famille/editeurs';
 
 export default function PdfEditor() {
   const { t } = useTranslation('pdf');
@@ -51,7 +50,7 @@ export default function PdfEditor() {
         <Box sx={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
           <PDFViewer
             key={src}
-            config={{ src, theme: { preference: 'system' }, ...editeurPdf }}
+            config={{ src, theme: { preference: 'system' } }}
             style={{ height: '100%' }}
           />
         </Box>

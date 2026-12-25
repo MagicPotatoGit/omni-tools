@@ -28,6 +28,8 @@ tag `v0.7.0`.
 | `plugin.ts`, `remplacer.ts`                                 | Appliquent `en-dur.ts` à la compilation                                   |
 | `moteurs.ts`                                                | Récupère les moteurs lourds à la compilation, avec contrôle SHA-256       |
 | `icones.json`                                               | Icônes embarquées, à régénérer avec `node src/famille/generer-icones.mjs` |
+| `ZoneFichier`, `PiedEntree`, `PiedResultat`, `Bouton*.tsx`  | Choix de fichier, Coller, Copier, Partager, branchés par `en-dur.ts`      |
+| `EditeurPdf.tsx`, `AutresOutils.tsx`, `Attente.tsx`         | Page de l’éditeur PDF, bas de page des outils, résultat vide              |
 
 Le plugin est inactif pendant les tests : ceux de l'auteur vérifient ses textes
 anglais. Si un texte à remplacer a disparu, la compilation et

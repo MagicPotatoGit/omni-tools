@@ -18,21 +18,214 @@ const formats = "Ce fichier n'est pas un PDF";
 const o = 'src/pages/tools/';
 
 export const EN_DUR: Record<string, Remplacements> = {
+  'src/pages/tools/pdf/editor/meta.ts': {
+    code: [["import('./index')", "import('../../../../famille/EditeurPdf')"]]
+  },
+  'src/components/InputHeader.tsx': {
+    code: [
+      [
+        "mb={1} fontSize={30} color={'primary'}",
+        'component="h2" mb={1} fontSize={{ xs: 20, md: 24 }} fontWeight={700}'
+      ]
+    ]
+  },
+  'src/components/input/ToolMultipleVideoInput.tsx': {
+    code: [
+      [
+        "import InputFooter from './InputFooter';",
+        "import InputFooter from '../../famille/PiedEntree';\nimport ZoneFichier from '../../famille/ZoneFichier';"
+      ],
+      [
+        "          boxShadow: '5',",
+        '          boxShadow: value?.length ? 1 : 0,'
+      ],
+      [
+        "borderColor: isDragging ? 'primary.main' : undefined",
+        "borderColor: isDragging ? 'primary.main' : 'divider'"
+      ],
+      [
+        'borderWidth: isDragging ? 2 : undefined',
+        'borderWidth: value?.length && !isDragging ? 0 : 2'
+      ],
+      [
+        "borderStyle: isDragging ? 'dashed' : undefined",
+        "borderStyle: 'dashed'"
+      ],
+      [
+        '          ) : isDragging ? (\n            <Typography variant="body2" color="primary">\n              {t(\'toolMultipleInput.dropFilesHere\')}\n            </Typography>\n          ) : (\n            <Typography\n              variant="body2"\n              color="text.secondary"\n              align="center"\n              sx={{ px: 2 }}\n            >\n              {t(\'toolMultipleInput.selectFilesDescription\')}\n            </Typography>\n          )}',
+        '          ) : (\n            <ZoneFichier type={type} accept={accept} plusieurs survol={isDragging} onChoisir={handleImportClick} onImage={(image) => addFiles([image])} />\n          )}'
+      ],
+      [
+        '<InputFooter handleImport={handleImportClick} handleClear={handleClear} />',
+        '<InputFooter handleImport={handleImportClick} handleClear={handleClear} vide={!value?.length} accept={accept} onImage={(image) => addFiles([image])} />'
+      ]
+    ]
+  },
+  'src/components/input/ToolMultiplePdfInput.tsx': {
+    code: [
+      [
+        "import InputFooter from './InputFooter';",
+        "import InputFooter from '../../famille/PiedEntree';\nimport ZoneFichier from '../../famille/ZoneFichier';"
+      ],
+      [
+        "          boxShadow: '5',",
+        '          boxShadow: value?.length ? 1 : 0,'
+      ],
+      [
+        "borderColor: isDragging ? 'primary.main' : undefined",
+        "borderColor: isDragging ? 'primary.main' : 'divider'"
+      ],
+      [
+        'borderWidth: isDragging ? 2 : undefined',
+        'borderWidth: value?.length && !isDragging ? 0 : 2'
+      ],
+      [
+        "borderStyle: isDragging ? 'dashed' : undefined",
+        "borderStyle: 'dashed'"
+      ],
+      [
+        '          ) : isDragging ? (\n            <Typography variant="body2" color="primary">\n              {t(\'toolMultipleInput.dropFilesHere\')}\n            </Typography>\n          ) : (\n            <Typography\n              variant="body2"\n              color="text.secondary"\n              align="center"\n              sx={{ px: 2 }}\n            >\n              {t(\'toolMultipleInput.selectFilesDescription\')}\n            </Typography>\n          )}',
+        '          ) : (\n            <ZoneFichier type={type} accept={accept} plusieurs survol={isDragging} onChoisir={handleImportClick} onImage={(image) => addFiles([image])} />\n          )}'
+      ],
+      [
+        '<InputFooter handleImport={handleImportClick} handleClear={handleClear} />',
+        '<InputFooter handleImport={handleImportClick} handleClear={handleClear} vide={!value?.length} accept={accept} onImage={(image) => addFiles([image])} />'
+      ]
+    ]
+  },
+  'src/components/input/ToolMultipleAudioInput.tsx': {
+    code: [
+      [
+        "import InputFooter from './InputFooter';",
+        "import InputFooter from '../../famille/PiedEntree';\nimport ZoneFichier from '../../famille/ZoneFichier';"
+      ],
+      [
+        "          boxShadow: '5',",
+        '          boxShadow: value?.length ? 1 : 0,'
+      ],
+      [
+        "borderColor: isDragging ? 'primary.main' : undefined",
+        "borderColor: isDragging ? 'primary.main' : 'divider'"
+      ],
+      [
+        'borderWidth: isDragging ? 2 : undefined',
+        'borderWidth: value?.length && !isDragging ? 0 : 2'
+      ],
+      [
+        "borderStyle: isDragging ? 'dashed' : undefined",
+        "borderStyle: 'dashed'"
+      ],
+      [
+        '          ) : isDragging ? (\n            <Typography variant="body2" color="primary">\n              {t(\'toolMultipleInput.dropFilesHere\')}\n            </Typography>\n          ) : (\n            <Typography\n              variant="body2"\n              color="text.secondary"\n              align="center"\n              sx={{ px: 2 }}\n            >\n              {t(\'toolMultipleInput.selectFilesDescription\')}\n            </Typography>\n          )}',
+        '          ) : (\n            <ZoneFichier type={type} accept={accept} plusieurs survol={isDragging} onChoisir={handleImportClick} onImage={(image) => addFiles([image])} />\n          )}'
+      ],
+      [
+        '<InputFooter handleImport={handleImportClick} handleClear={handleClear} />',
+        '<InputFooter handleImport={handleImportClick} handleClear={handleClear} vide={!value?.length} accept={accept} onImage={(image) => addFiles([image])} />'
+      ]
+    ]
+  },
+  'src/components/input/ToolMultipleImageInput.tsx': {
+    code: [
+      [
+        "import InputFooter from './InputFooter';",
+        "import InputFooter from '../../famille/PiedEntree';\nimport ZoneFichier from '../../famille/ZoneFichier';"
+      ],
+      [
+        "          boxShadow: '5',",
+        '          boxShadow: value?.length ? 1 : 0,'
+      ],
+      [
+        'borderColor: isDragging ? theme.palette.primary.main : undefined',
+        "borderColor: isDragging ? 'primary.main' : 'divider'"
+      ],
+      [
+        'borderWidth: isDragging ? 2 : 1',
+        'borderWidth: value?.length && !isDragging ? 0 : 2'
+      ],
+      ["borderStyle: isDragging ? 'dashed' : 'solid'", "borderStyle: 'dashed'"],
+      [
+        '          ) : isDragging ? (\n            <Typography variant="body2" color="primary">\n              {t(\'toolMultipleInput.dropFilesHere\')}\n            </Typography>\n          ) : (\n            <Typography\n              variant="body2"\n              color="text.secondary"\n              align="center"\n              sx={{ px: 2 }}\n            >\n              {t(\'toolMultipleInput.selectFilesDescription\')}\n            </Typography>\n          )}',
+        '          ) : (\n            <ZoneFichier type={type} accept={accept} plusieurs survol={isDragging} onChoisir={handleImportClick} onImage={(image) => addFiles([image])} />\n          )}'
+      ],
+      [
+        '<InputFooter handleImport={handleImportClick} handleClear={handleClear} />',
+        '<InputFooter handleImport={handleImportClick} handleClear={handleClear} vide={!value?.length} accept={accept} onImage={(image) => addFiles([image])} />'
+      ]
+    ]
+  },
   'src/components/Loading.tsx': { code: [['>Loading<', '>Chargement<']] },
   'src/components/ScrollToTopButton.tsx': {
     textes: { 'Scroll to top': 'Revenir en haut' }
   },
   'src/components/ToolHeader.tsx': {
     textes: { 'All tools': 'Accueil' },
-    code: [['Use This Tool', "Utiliser l'outil"]]
+    code: [
+      ['<Box my={4}>', '<Box mt={{ xs: 2, md: 3 }} mb={3}>'],
+      [
+        "<Typography mb={2} fontSize={30} color={'primary'}>",
+        '<Typography component="h1" fontSize={{ xs: 24, md: 32 }} fontWeight={700} lineHeight={1.25}>'
+      ],
+      [
+        '<Typography fontSize={20}>{description}</Typography>',
+        '<Typography fontSize={{ xs: 16, md: 18 }} color="text.secondary">{description}</Typography>'
+      ],
+      ['          <ToolLinks />\n', ''],
+      ['<Grid item xs={12} md={8}>', '<Grid item xs={12} md={9}>'],
+      [
+        '<Grid item xs={12} md={4}>',
+        "<Grid item md={3} sx={{ display: { xs: 'none', md: 'block' } }}>"
+      ],
+      ["fontSize={'250'}", 'fontSize={110}'],
+      [
+        'categoriesColors[\n                    Math.floor(Math.random() * categoriesColors.length)\n                  ]',
+        'CATEGORIES.find((c) => c.type === type)?.couleur'
+      ],
+      [
+        "import ToolBreadcrumb from './ToolBreadcrumb';",
+        "import ToolBreadcrumb from './ToolBreadcrumb';\nimport { CATEGORIES } from '../famille/config';"
+      ],
+      ['Use This Tool', "Utiliser l'outil"]
+    ]
   },
   'src/components/ToolLayout.tsx': {
     code: [
+      [
+        "import AllTools from './allTools/AllTools';",
+        "import AllTools from '../famille/AutresOutils';"
+      ],
+      [
+        "<Box width={'85%'}>",
+        "<Box sx={{ width: { xs: '92%', md: '85%' }, maxWidth: 1200 }}>"
+      ],
+      ['        <Separator backgroundColor="#5581b5" margin="50px" />\n', ''],
+
       ['${toolTitle} - OmniTools', '${toolTitle} - Les Outils de la Famille']
     ]
   },
   'src/components/input/BaseFileInput.tsx': {
     code: [
+      [
+        "import InputFooter from './InputFooter';",
+        "import InputFooter from '../../famille/PiedEntree';\nimport ZoneFichier from '../../famille/ZoneFichier';"
+      ],
+      ["          boxShadow: '5',", '          boxShadow: preview ? 1 : 0,'],
+      [
+        'borderColor: isDragging ? theme.palette.primary.main : undefined',
+        "borderColor: isDragging ? 'primary.main' : 'divider'"
+      ],
+      ['borderWidth: isDragging ? 2 : 1', 'borderWidth: preview ? 0 : 2'],
+      ["borderStyle: isDragging ? 'dashed' : 'solid'", "borderStyle: 'dashed'"],
+      ['              padding: 5,\n', ''],
+      [
+        "            {isDragging ? (\n              <Typography\n                color={theme.palette.primary.main}\n                variant=\"h6\"\n                align=\"center\"\n              >\n                {t('baseFileInput.dropFileHere', { type })}\n              </Typography>\n            ) : (\n              <Typography\n                color={\n                  theme.palette.mode === 'dark'\n                    ? theme.palette.grey['300']\n                    : theme.palette.grey['600']\n                }\n              >\n                {t('baseFileInput.selectFileDescription', { type })}\n              </Typography>\n            )}",
+        '            <ZoneFichier type={type} accept={accept} survol={isDragging} onChoisir={handleImportClick} onImage={onChange} />'
+      ],
+      [
+        '        handleImport={handleImportClick}\n',
+        '        handleImport={handleImportClick}\n        vide={!preview}\n'
+      ],
+
       [
         "import { useTranslation } from 'react-i18next';",
         "import { useTranslation } from 'react-i18next';\nimport { estCopiable, imageACopier } from '../../famille/copier';"
@@ -61,6 +254,16 @@ export const EN_DUR: Record<string, Remplacements> = {
     ]
   },
   'src/components/input/ToolTextInput.tsx': {
+    code: [
+      [
+        "import InputFooter from './InputFooter';",
+        "import InputFooter from '../../famille/PiedEntree';"
+      ],
+      [
+        '<InputFooter handleCopy={handleCopy} handleImport={handleImportClick} />',
+        "<InputFooter handleCopy={value ? handleCopy : undefined} handleImport={handleImportClick} onTexte={onChange} handleClear={value ? () => onChange('') : undefined} />"
+      ]
+    ],
     textes: { 'Input text': 'Texte de départ' }
   },
   'src/components/input/ToolAudioInput.tsx': {
@@ -81,6 +284,24 @@ export const EN_DUR: Record<string, Remplacements> = {
   'src/components/result/ToolFileResult.tsx': {
     textes: { Result: 'Résultat' },
     code: [
+      [
+        "import ResultFooter from './ResultFooter';",
+        "import ResultFooter from '../../famille/PiedResultat';\nimport Attente from '../../famille/Attente';"
+      ],
+      [
+        '          height: globalInputHeight,\n          border: preview ? 0 : 1,',
+        "          height: preview || loading ? globalInputHeight : { xs: 110, md: globalInputHeight },\n          border: preview ? 0 : 1,\n          borderColor: 'divider',"
+      ],
+      ["          boxShadow: '5',", '          boxShadow: preview ? 1 : 0,'],
+      [
+        '          preview && (\n            <Box',
+        '          !preview ? <Attente /> : (\n            <Box'
+      ],
+      [
+        '        handleDownload={handleDownload}\n',
+        '        handleDownload={handleDownload}\n        fichiers={value ? [value] : []}\n        extension={extension}\n'
+      ],
+
       [
         "import { useTranslation } from 'react-i18next';",
         "import { useTranslation } from 'react-i18next';\nimport { estCopiable, imageACopier } from '../../famille/copier';"
@@ -103,6 +324,12 @@ export const EN_DUR: Record<string, Remplacements> = {
     ]
   },
   'src/components/result/ToolTextResult.tsx': {
+    code: [
+      [
+        "import ResultFooter from './ResultFooter';",
+        "import ResultFooter from '../../famille/PiedResultat';"
+      ]
+    ],
     textes: { Result: 'Résultat' }
   },
   'src/components/result/ToolMultiFileResult.tsx': {
@@ -111,6 +338,20 @@ export const EN_DUR: Record<string, Remplacements> = {
       'Download All as ZIP': 'Tout télécharger (ZIP)'
     },
     code: [
+      [
+        "import ResultFooter from './ResultFooter';",
+        "import ResultFooter from '../../famille/PiedResultat';\nimport Attente from '../../famille/Attente';"
+      ],
+      ["          boxShadow: '5',", "          borderColor: 'divider',"],
+      [
+        '          value.length > 0 &&\n',
+        '          value.length === 0 ? <Attente /> :\n'
+      ],
+      [
+        '        disabled={!zipFile}\n',
+        '        disabled={!zipFile}\n        fichiers={value}\n'
+      ],
+
       ['`Preview ${idx}`', '`Aperçu ${idx + 1}`'],
       [
         'File ready. Click below to download.',

@@ -11,7 +11,12 @@ import { useTranslation } from 'react-i18next';
 import { CustomSnackBarContext } from '../../contexts/CustomSnackBarContext';
 import Choix from '../Choix';
 import { taille } from '../fichiers';
-import { convertirAudio, moParMinute, reglable, type Qualite } from './service';
+import {
+  convertirAudio,
+  poidsParMinute,
+  reglable,
+  type Qualite
+} from './service';
 
 type Valeurs = { format: AudioFormat; qualite: Qualite };
 
@@ -37,12 +42,6 @@ const QUALITES: [Qualite, string, string][] = [
   ['meilleur', 'Meilleure qualité', 'Le fichier le plus lourd.']
 ];
 const ACCEPTE = 'audio/* .mp3 .m4a .aac .ogg .wav .flac .caf .amr'.split(' ');
-
-const parMinute = (qualite: Qualite) =>
-  `Environ ${moParMinute(qualite).toLocaleString('fr-FR', {
-    maximumFractionDigits: 1,
-    minimumFractionDigits: 1
-  })} Mo par minute.`;
 
 export default function ConvertirAudio({ title }: ToolComponentProps) {
   const { t } = useTranslation('converters');
@@ -84,7 +83,10 @@ export default function ConvertirAudio({ title }: ToolComponentProps) {
           description={
             reglable(values.format)
               ? ''
-              : 'Ce format garde tout le son : la qualité ne se règle pas.'
+              : `Ce format garde tout le son : la qualité ne se règle pas. ${poidsParMinute(
+                  values.format,
+                  values.qualite
+                )}`
           }
         />
       )
@@ -99,7 +101,10 @@ export default function ConvertirAudio({ title }: ToolComponentProps) {
                   <Choix
                     key={qualite}
                     title={texte}
-                    description={`${aide} ${parMinute(qualite)}`}
+                    description={`${aide} ${poidsParMinute(
+                      values.format,
+                      qualite
+                    )}`}
                     checked={values.qualite === qualite}
                     onClick={() => updateField('qualite', qualite)}
                   />

@@ -5,6 +5,7 @@ import {
   type AudioFormat
 } from 'pages/tools/converters/audio-converter/types';
 import { getFileExtension } from 'utils/file';
+import { taille } from '../fichiers';
 
 export type Qualite = 'mini' | 'voix' | 'musique' | 'meilleur';
 
@@ -20,8 +21,16 @@ const REGLAGES: Record<Qualite, { debit: number; voix: boolean }> = {
 export const reglable = (format: AudioFormat) =>
   AUDIO_FORMATS[format].bitrate !== null;
 
-export const moParMinute = (qualite: Qualite) =>
-  (REGLAGES[qualite].debit * 1000 * 60) / 8 / 1024 / 1024;
+/** Mesuré : le MP3 suit le débit demandé, AAC et OGG restent souvent dessous */
+export const poidsParMinute = (format: AudioFormat, qualite: Qualite) => {
+  if (format === 'wav') return 'Environ 5 à 10 Mo par minute.';
+  if (format === 'flac') return 'Environ 3 à 6 Mo par minute.';
+  const { debit, voix } = REGLAGES[qualite];
+  const dizaines = Math.round((debit * 1000 * 60) / 8 / 10240);
+  return `${format === 'mp3' || voix ? 'Environ' : "Jusqu'à"} ${taille(
+    dizaines * 10240
+  )} par minute.`;
+};
 
 export const choisirOptions = (
   format: AudioFormat,

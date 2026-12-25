@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { choisirOptions, convertirAudio, moParMinute } from './service';
+import { choisirOptions, convertirAudio, poidsParMinute } from './service';
 
 const moteur = vi.hoisted(() => ({ code: 0, taille: 10, appels: 0 }));
 vi.mock('lib/ffmpeg', () => ({
@@ -34,9 +34,14 @@ describe('convertir un audio', () => {
   it('ignore la qualité pour les formats sans perte', () => {
     expect(choisirOptions('wav', 'mini')).toEqual(['-c:a', 'pcm_s16le']);
   });
-  it('annonce un poids par minute croissant', () => {
-    expect(moParMinute('voix')).toBeCloseTo(0.34, 2);
-    expect(moParMinute('mini')).toBeLessThan(moParMinute('voix'));
+  it('annonce un poids par minute selon le format', () => {
+    expect(poidsParMinute('mp3', 'mini')).toBe('Environ 230 Ko par minute.');
+    expect(poidsParMinute('mp3', 'voix')).toBe('Environ 350 Ko par minute.');
+    expect(poidsParMinute('mp3', 'meilleur')).toBe(
+      'Environ 1,4 Mo par minute.'
+    );
+    expect(poidsParMinute('ogg', 'musique')).toBe("Jusqu'à 940 Ko par minute.");
+    expect(poidsParMinute('wav', 'voix')).toContain('5 à 10 Mo');
   });
   it('allège un MP3 déjà en MP3', async () => {
     const f = await convertirAudio(fichier('memo.MP3'), 'mp3', 'voix');

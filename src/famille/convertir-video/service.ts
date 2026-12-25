@@ -1,4 +1,4 @@
-import type { FFFSType } from '@ffmpeg/ffmpeg';
+import type { FFFSType, FFmpeg } from '@ffmpeg/ffmpeg';
 import { runFFmpegTask } from 'lib/ffmpeg';
 
 export type Format = 'mp4' | 'mov' | 'mkv' | 'webm';
@@ -80,22 +80,35 @@ export function choisirOptions(
   ];
 }
 
-export function convertirVideo(
+type Atelier = {
+  ffmpeg: FFmpeg;
+  tempFile: (extension: string) => string;
+  entree: string;
+  /** Ce que ffmpeg dit du fichier de départ */
+  description: string;
+  /** Lance ffmpeg et renvoie son code de fin et son journal */
+  lancer: (args: string[]) => Promise<{ code: number; journal: string }>;
+};
+
+/** Ouvre la vidéo dans le moteur, le temps d'un travail */
+function avecVideo<T>(
   source: File,
-  format: Format,
-  poids: Poids,
-  onProgres: (pourcent: number) => void
-): Promise<File> {
+  travail: (atelier: Atelier) => Promise<T>
+): Promise<T> {
   return runFFmpegTask(async ({ ffmpeg, tempFile }) => {
     const dossier = `/source-${Date.now()}`;
-    const sortie = tempFile(`.${format}`);
-    let description = '';
-    const noter = ({ message }: { message: string }) => {
-      description += `${message}\n`;
+    const lancer: Atelier['lancer'] = async (args) => {
+      let journal = '';
+      const noter = ({ message }: { message: string }) => {
+        journal += `${message}\n`;
+      };
+      ffmpeg.on('log', noter);
+      try {
+        return { code: await ffmpeg.exec(args), journal };
+      } finally {
+        ffmpeg.off('log', noter);
+      }
     };
-    const suivre = ({ progress }: { progress: number }) =>
-      onProgres(Math.min(99, Math.max(0, Math.round(progress * 100))));
-
     // Lu au fur et à mesure depuis le disque, sans tout charger en mémoire
     await ffmpeg.createDir(dossier);
     await ffmpeg.mount(
@@ -104,20 +117,50 @@ export function convertirVideo(
       dossier
     );
     try {
-      const entree = ['-i', `${dossier}/video`];
-      ffmpeg.on('log', noter);
-      await ffmpeg.exec(entree);
-      ffmpeg.off('log', noter);
+      const entree = `${dossier}/video`;
+      const { journal } = await lancer(['-i', entree]);
+      return await travail({
+        ffmpeg,
+        tempFile,
+        entree,
+        description: journal,
+        lancer
+      });
+    } finally {
+      await ffmpeg.unmount(dossier).catch(() => {});
+      await ffmpeg.deleteDir(dossier).catch(() => {});
+    }
+  });
+}
 
+const PISTES = ['-map', '0:v:0', '-map', '0:a:0?', '-map_metadata', '-1'];
+
+export function convertirVideo(
+  source: File,
+  format: Format,
+  poids: Poids,
+  onProgres: (pourcent: number) => void
+): Promise<File> {
+  return avecVideo(
+    source,
+    async ({ ffmpeg, tempFile, entree, description, lancer }) => {
+      const sortie = tempFile(`.${format}`);
+      const suivre = ({ progress }: { progress: number }) =>
+        onProgres(Math.min(99, Math.max(0, Math.round(progress * 100))));
       const options = choisirOptions(description, format, poids);
       ffmpeg.on('progress', suivre);
-      const code = await ffmpeg.exec([
-        ...entree,
-        ...['-map', '0:v:0', '-map', '0:a:0?', '-map_metadata', '-1'],
-        ...options,
-        sortie
-      ]);
-      if (code !== 0) throw new Error(`conversion arrêtée (${code})`);
+      try {
+        const { code } = await lancer([
+          '-i',
+          entree,
+          ...PISTES,
+          ...options,
+          sortie
+        ]);
+        if (code !== 0) throw new Error(`conversion arrêtée (${code})`);
+      } finally {
+        ffmpeg.off('progress', suivre);
+      }
       const donnees = (await ffmpeg.readFile(sortie)) as Uint8Array;
       const nom = source.name.replace(/\.[^/.]+$/, '');
       return new File(
@@ -125,11 +168,134 @@ export function convertirVideo(
         `${nom}-converti.${format}`,
         { type: TYPES[format] }
       );
-    } finally {
-      ffmpeg.off('log', noter);
-      ffmpeg.off('progress', suivre);
-      await ffmpeg.unmount(dossier).catch(() => {});
-      await ffmpeg.deleteDir(dossier).catch(() => {});
     }
-  });
+  );
+}
+
+export interface Estimation {
+  octets: number;
+  /** Fourchette : large si les extraits se ressemblent peu */
+  min: number;
+  max: number;
+  /** 0 : simple changement d'emballage, presque immédiat */
+  secondes: number;
+}
+
+export const lireDuree = (description: string): number => {
+  const d = description.match(/Duration: (\d+):(\d+):([\d.]+)/);
+  return d ? +d[1] * 3600 + +d[2] * 60 + +d[3] : 0;
+};
+
+/** Images écrites par x264, d'après son bilan de fin */
+export const lireImages = (journal: string) =>
+  [...journal.matchAll(/frame ([IPB]): *(\d+) .*size: *(\d+)/g)].map(
+    ([, type, nombre, octets]) => ({
+      complete: type === 'I',
+      nombre: +nombre,
+      octets: +nombre * +octets
+    })
+  );
+
+export interface Extrait {
+  octets: number;
+  images: ReturnType<typeof lireImages>;
+}
+
+const somme = (nombres: number[]) => nombres.reduce((a, b) => a + b, 0);
+
+/** Poids de la vidéo entière d'après des extraits de même longueur */
+export function prevoirPoids(
+  extraits: Extrait[],
+  longueur: number,
+  duree: number,
+  avecSon: boolean
+) {
+  const nombre = extraits.length;
+  const images = extraits.flatMap((e) => e.images);
+  const completes = images.filter((i) => i.complete);
+  const legeres = images.filter((i) => !i.complete);
+  const total = (liste: typeof images, champ: 'nombre' | 'octets') =>
+    somme(liste.map((i) => i[champ]));
+  let debits = extraits.map((e) => e.octets / longueur);
+  let fixe = 0;
+  if (completes.length && legeres.length) {
+    // Chaque extrait commence par une image complète, bien plus lourde. Dans
+    // la vraie vidéo il n'y en a qu'une toutes les 250 images environ.
+    const parSeconde = total(images, 'nombre') / (nombre * longueur);
+    fixe =
+      (Math.ceil((parSeconde * duree) / 250) * total(completes, 'octets')) /
+        total(completes, 'nombre') +
+      (avecSon ? 16000 * duree : 0);
+    debits = extraits.map((e) => {
+      const l = e.images.filter((i) => !i.complete);
+      return (total(l, 'octets') / (total(l, 'nombre') || 1)) * parSeconde;
+    });
+  }
+  const moyen = somme(debits) / nombre;
+  const variance =
+    somme(debits.map((d) => (d - moyen) ** 2)) / Math.max(1, nombre - 1);
+  const marge = 1.6 * Math.sqrt(variance / nombre) * duree;
+  const octets = fixe + moyen * duree;
+  return {
+    octets,
+    min: Math.max(octets / 3, octets - marge),
+    max: octets + marge
+  };
+}
+
+/**
+ * Poids et durée prévus, en convertissant quelques secondes réparties dans la
+ * vidéo. Renvoie null si la durée de la vidéo est inconnue.
+ */
+export function estimer(
+  source: File,
+  format: Format,
+  poids: Poids
+): Promise<Estimation | null> {
+  return avecVideo(
+    source,
+    async ({ ffmpeg, tempFile, entree, description, lancer }) => {
+      const duree = lireDuree(description);
+      if (!duree) return null;
+      const options = choisirOptions(description, format, poids);
+      if (options.includes('copy'))
+        return {
+          octets: source.size,
+          min: source.size,
+          max: source.size,
+          secondes: 0
+        };
+
+      const nombre = Math.min(8, Math.max(3, Math.round(duree / 5)));
+      const longueur = Math.min(0.5, duree / (2 * nombre));
+      const extraits: Extrait[] = [];
+      let temps = 0;
+      for (let n = 0; n < nombre; n++) {
+        const sortie = tempFile(`.${format}`);
+        const debut = ((n + 0.5) * duree) / nombre - longueur / 2;
+        const depart = performance.now();
+        const { code, journal } = await lancer([
+          ...['-ss', debut.toFixed(2), '-t', longueur.toFixed(2)],
+          ...['-i', entree],
+          ...PISTES,
+          ...options,
+          sortie
+        ]);
+        if (code !== 0) return null;
+        temps += performance.now() - depart;
+        const { length } = (await ffmpeg.readFile(sortie)) as Uint8Array;
+        await ffmpeg.deleteFile(sortie);
+        extraits.push({ octets: length, images: lireImages(journal) });
+      }
+      return {
+        ...prevoirPoids(
+          extraits,
+          longueur,
+          duree,
+          /Stream #.*Audio: /.test(description)
+        ),
+        secondes: ((temps / 1000) * duree) / (nombre * longueur)
+      };
+    }
+  );
 }

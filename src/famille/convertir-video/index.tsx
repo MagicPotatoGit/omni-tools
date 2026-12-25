@@ -13,7 +13,13 @@ import ToolFileResult from '@components/result/ToolFileResult';
 import { CustomSnackBarContext } from '../../contexts/CustomSnackBarContext';
 import { resetFFmpeg } from '../../lib/ffmpeg';
 import { styleBouton } from '../styles';
-import { convertirVideo, type Format, type Poids } from './service';
+import {
+  convertirVideo,
+  estimer,
+  type Estimation,
+  type Format,
+  type Poids
+} from './service';
 
 const FORMATS: [Format, string][] = [
   ['mp4', 'MP4 (conseillé)'],
@@ -41,6 +47,18 @@ const taille = (octets: number) =>
         maximumFractionDigits: 1
       })} Mo`;
 
+/** Fourchette si l'écart dépasse 20 %, sinon une seule valeur */
+const large = (e: Estimation) => e.max > e.octets * 1.2;
+const poidsPrevu = (e: Estimation) =>
+  large(e) ? `${taille(e.min)} à ${taille(e.max)}` : `≈ ${taille(e.octets)}`;
+
+const attente = (secondes: number) =>
+  secondes < 8
+    ? 'quelques secondes'
+    : secondes < 55
+      ? `environ ${Math.ceil(secondes / 10) * 10} secondes`
+      : `environ ${Math.round(secondes / 60) || 1} min`;
+
 export default function ConvertirVideo() {
   const { showSnackBar } = useContext(CustomSnackBarContext);
   const [source, setSource] = useState<File | null>(null);
@@ -48,6 +66,11 @@ export default function ConvertirVideo() {
   const [format, setFormat] = useState<Format>('mp4');
   const [poids, setPoids] = useState<Poids>('normal');
   const [progres, setProgres] = useState<number | null>(null);
+  /** Par réglage ; null si l'estimation est impossible */
+  const [estimations, setEstimations] = useState<
+    Partial<Record<Poids, Estimation | null>>
+  >({});
+  const arreterEstimation = useRef(() => {});
   const essai = useRef(0);
   const enCours = progres !== null;
 
@@ -61,6 +84,38 @@ export default function ConvertirVideo() {
   // Quitter la page arrête le calcul
   useEffect(() => () => void (actif.current && resetFFmpeg()), []);
 
+  // En arrière-plan : le réglage choisi d'abord, puis les autres
+  useEffect(() => {
+    if (!source || enCours || resultat) return;
+    let arret = false;
+    let calcul = false;
+    const arreterCalcul = () => {
+      if (arret) return;
+      arret = true;
+      if (calcul) resetFFmpeg();
+    };
+    arreterEstimation.current = arreterCalcul;
+    (async () => {
+      // Laisse passer les changements rapides de réglage
+      await new Promise((suite) => setTimeout(suite, 400));
+      const ordre = [
+        poids,
+        ...POIDS.map(([p]) => p).filter((p) => p !== poids)
+      ];
+      for (const p of ordre) {
+        if (arret) return;
+        if (estimations[p] !== undefined) continue;
+        calcul = true;
+        const resultat = await estimer(source, format, p).catch(() => null);
+        calcul = false;
+        if (!arret) setEstimations((e) => ({ ...e, [p]: resultat }));
+      }
+    })();
+    return arreterCalcul;
+    // Changer de poids ne relance rien : les trois sont déjà prévus
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [source, format, enCours, resultat]);
+
   const changer = (action: () => void) => {
     if (enCours) arreter();
     setResultat(null);
@@ -69,6 +124,7 @@ export default function ConvertirVideo() {
 
   const convertir = async () => {
     if (!source) return;
+    arreterEstimation.current();
     const numero = ++essai.current;
     setResultat(null);
     setProgres(0);
@@ -94,7 +150,7 @@ export default function ConvertirVideo() {
   const choix = <T extends string>(
     titre: string,
     valeur: T,
-    options: [T, string, string?][],
+    options: [T, string, string?, string?][],
     onChange: (valeur: T) => void
   ) => (
     <Box>
@@ -109,7 +165,7 @@ export default function ConvertirVideo() {
         onChange={(_, v: T | null) => v && changer(() => onChange(v))}
         sx={{ flexWrap: 'wrap', gap: 1 }}
       >
-        {options.map(([v, texte]) => (
+        {options.map(([v, texte, , detail]) => (
           <ToggleButton
             key={v}
             value={v}
@@ -125,7 +181,14 @@ export default function ConvertirVideo() {
               '&&.Mui-selected': { borderColor: 'primary.main' }
             }}
           >
-            {texte}
+            <Box>
+              {texte}
+              {detail && (
+                <Typography component="span" display="block" fontSize={13}>
+                  {detail}
+                </Typography>
+              )}
+            </Box>
           </ToggleButton>
         ))}
       </ToggleButtonGroup>
@@ -141,12 +204,19 @@ export default function ConvertirVideo() {
     </Box>
   );
 
+  const prevu = estimations[poids];
+
   return (
     <Grid id="tool" container spacing={2}>
       <Grid item xs={12} md={6}>
         <ToolVideoInput
           value={source}
-          onChange={(fichier) => changer(() => setSource(fichier))}
+          onChange={(fichier) =>
+            changer(() => {
+              setSource(fichier);
+              setEstimations({});
+            })
+          }
           accept={ACCEPTE}
           title="Vidéo de départ"
         />
@@ -184,8 +254,55 @@ export default function ConvertirVideo() {
             gap: 2.5
           }}
         >
-          {choix('Format', format, FORMATS, setFormat)}
-          {choix('Poids', poids, POIDS, setPoids)}
+          {choix('Format', format, FORMATS, (f) => {
+            setFormat(f);
+            setEstimations({});
+          })}
+          {choix(
+            'Poids',
+            poids,
+            POIDS.map(([p, texte, aide]) => {
+              const e = estimations[p];
+              const detail = e
+                ? poidsPrevu(e)
+                : e === null
+                  ? 'poids inconnu'
+                  : 'calcul...';
+              return [p, texte, aide, source && !enCours ? detail : undefined];
+            }),
+            setPoids
+          )}
+          {source && !enCours && !resultat && (
+            <Box role="status">
+              <Typography>
+                Au départ : <b>{taille(source.size)}</b>
+                {prevu && (
+                  <>
+                    {' '}
+                    → après conversion : <b>{poidsPrevu(prevu)}</b>
+                  </>
+                )}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                {prevu
+                  ? `Temps de conversion sur cet appareil : ${attente(
+                      prevu.secondes
+                    )}, ou moins.${
+                      large(prevu)
+                        ? ' Les scènes de cette vidéo sont très différentes : le poids est difficile à prévoir.'
+                        : ''
+                    }`
+                  : prevu === null
+                    ? "Impossible d'estimer le résultat pour cette vidéo."
+                    : 'Estimation en cours. Vous pouvez convertir sans attendre.'}
+              </Typography>
+              {prevu && prevu.octets > source.size * 1.05 && (
+                <Typography variant="body2" color="warning.main">
+                  Le résultat sera plus lourd que la vidéo de départ.
+                </Typography>
+              )}
+            </Box>
+          )}
           <Box>
             {enCours ? (
               <Button

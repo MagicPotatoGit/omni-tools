@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { choisirOptions } from './service';
+import { choisirOptions, lireDuree, lireImages, prevoirPoids } from './service';
 
 vi.mock('lib/ffmpeg', () => ({ runFFmpegTask: vi.fn() }));
 
@@ -29,5 +29,44 @@ describe('choisirOptions', () => {
   });
   it('refuse un fichier sans vidéo', () => {
     expect(() => choisirOptions(AAC, 'mp4', 'normal')).toThrow();
+  });
+});
+
+describe('estimation', () => {
+  it('lit la durée de la vidéo', () => {
+    expect(lireDuree('  Duration: 00:01:02.50, start: 0')).toBe(62.5);
+    expect(lireDuree('  Duration: N/A')).toBe(0);
+  });
+  it('lit le bilan de x264', () => {
+    expect(
+      lireImages(
+        '[libx264 @ 0x1] frame I:1     Avg QP:20.10  size: 43210\n' +
+          '[libx264 @ 0x1] frame P:8     Avg QP:23.00  size:  1000'
+      )
+    ).toEqual([
+      { complete: true, nombre: 1, octets: 43210 },
+      { complete: false, nombre: 8, octets: 8000 }
+    ]);
+  });
+  it('ne compte pas une image complète par extrait', () => {
+    const extrait = (octets: number) => ({
+      octets: 100000 + 29 * octets,
+      images: [
+        { complete: true, nombre: 1, octets: 100000 },
+        { complete: false, nombre: 29, octets: 29 * octets }
+      ]
+    });
+    const stable = prevoirPoids(Array(5).fill(extrait(1000)), 1, 50, false);
+    // 1 500 images : 6 complètes, et 1 000 octets pour les autres
+    expect(stable.octets).toBe(6 * 100000 + 1500 * 1000);
+    expect(stable.max).toBe(stable.octets);
+    const varie = prevoirPoids(
+      [extrait(100), extrait(9000), extrait(500)],
+      1,
+      50,
+      false
+    );
+    expect(varie.max).toBeGreaterThan(varie.octets * 1.5);
+    expect(varie.min).toBeLessThan(varie.octets / 1.5);
   });
 });

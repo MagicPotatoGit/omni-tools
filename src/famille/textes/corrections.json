@@ -469,7 +469,7 @@
   },
   "converters:audioConverter.description": {
     "avant": "Convertissez des fichiers audio entre différents formats.",
-    "apres": "Convertissez un fichier audio d'un format à un autre."
+    "apres": "Convertissez un fichier audio, ou allégez-le pour l'envoyer."
   },
   "converters:audioConverter.inputTitle": {
     "avant": "Entrée Audio",
@@ -477,7 +477,7 @@
   },
   "converters:audioConverter.longDescription": {
     "avant": "Cet outil vous permet de convertir des fichiers audio d'un format à un autre, en support une large gamme de formats audio pour une conversion transparente.",
-    "apres": "Cet outil convertit un fichier audio d'un format à un autre. Les formats audio courants sont acceptés."
+    "apres": "Cet outil convertit un fichier audio d'un format à un autre, et peut le rendre plus léger. Pour un devoir enregistré au téléphone, gardez MP3 et « Voix »."
   },
   "converters:audioConverter.outputFormat": {
     "avant": "Format de Sortie",
@@ -489,7 +489,7 @@
   },
   "converters:audioConverter.shortDescription": {
     "avant": "Convertissez des fichiers audio en divers formats.",
-    "apres": "Convertir un fichier audio (MP3, AAC, WAV)"
+    "apres": "Convertir ou alléger un audio (MP3, AAC, WAV)"
   },
   "converters:audioConverter.title": {
     "avant": "Convertisseur Audio",

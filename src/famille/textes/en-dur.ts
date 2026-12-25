@@ -21,6 +21,11 @@ export const EN_DUR: Record<string, Remplacements> = {
   'src/pages/tools/pdf/editor/meta.ts': {
     code: [["import('./index')", "import('../../../../famille/EditeurPdf')"]]
   },
+  'src/pages/tools/converters/audio-converter/meta.ts': {
+    code: [
+      ["import('./index')", "import('../../../../famille/convertir-audio')"]
+    ]
+  },
   'src/pages/tools/video/crop-video/meta.ts': {
     code: [["import('./index')", "import('../../../../famille/RecadrerVideo')"]]
   },

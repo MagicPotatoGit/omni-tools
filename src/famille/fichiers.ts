@@ -25,3 +25,11 @@ export const estPartageable = (fichiers: File[]) =>
   fichiers.length > 0 &&
   estTactile() &&
   !!navigator.canShare?.({ files: fichiers });
+
+/** « 850 Ko », « 3,4 Mo » */
+export const taille = (octets: number) =>
+  octets < 1024 * 1024
+    ? `${Math.max(1, Math.round(octets / 1024))} Ko`
+    : `${(octets / 1024 / 1024).toLocaleString('fr-FR', {
+        maximumFractionDigits: 1
+      })} Mo`;

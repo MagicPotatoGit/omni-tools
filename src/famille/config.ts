@@ -72,7 +72,20 @@ export const CATEGORIES: CategorieFamille[] = [
       'audio/trim': ['couper', 'sonnerie', 'musique', 'son'],
       'audio/merge-audio': ['assembler', 'coller', 'musique', 'son'],
       'audio/extract-audio': ['musique', 'son', 'mp3'],
-      'converters/audio-converter': ['mp3', 'wav', 'musique', 'son'],
+      'converters/audio-converter': [
+        'mp3',
+        'm4a',
+        'wav',
+        'musique',
+        'son',
+        'voix',
+        'devoir',
+        'dictaphone',
+        'enregistrement',
+        'compresser',
+        'alléger',
+        'taille'
+      ],
       'audio/change-speed': ['accélérer', 'ralentir', 'musique', 'son']
     }
   },

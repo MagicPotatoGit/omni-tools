@@ -12,6 +12,7 @@ import ToolVideoInput from '@components/input/ToolVideoInput';
 import ToolFileResult from '@components/result/ToolFileResult';
 import { CustomSnackBarContext } from '../../contexts/CustomSnackBarContext';
 import { useEcranAllume } from '../ecran';
+import { taille } from '../fichiers';
 import { PanneauEntree, PanneauResultat } from '../Panneaux';
 import { styleBouton, styleChoix } from '../styles';
 import {
@@ -47,13 +48,6 @@ const POIDS: [Poids, string, string][] = [
 const ACCEPTE = ['video/*', '.mov', '.mkv', '.avi', '.webm', '.mp4', '.3gp'];
 /** Au-delà, prévenir que le navigateur va peiner */
 const GROS_FICHIER = 500 * 1024 * 1024;
-
-const taille = (octets: number) =>
-  octets < 1024 * 1024
-    ? `${Math.max(1, Math.round(octets / 1024))} Ko`
-    : `${(octets / 1024 / 1024).toLocaleString('fr-FR', {
-        maximumFractionDigits: 1
-      })} Mo`;
 
 const environ = (secondes: number) =>
   secondes < 8 ? lireTemps(secondes) : `environ ${lireTemps(secondes)}`;

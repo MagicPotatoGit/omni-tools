@@ -6,10 +6,12 @@ import type { Estimation, Format, Poids } from './service';
  * ffmpeg, et presque sans mémoire. Renvoie null dès que l'appareil ou la vidéo
  * ne s'y prête pas : ffmpeg prend alors le relais.
  */
-const DEBITS: Record<Exclude<Poids, 'meilleur'>, [number, number]> = {
-  // Plus petit côté au maximum, bits par seconde
-  leger: [720, 1_500_000],
-  normal: [1080, 5_000_000]
+const DEBITS: Record<Exclude<Poids, 'meilleur'>, [number, number, number]> = {
+  // Plus petit côté et bits par seconde au maximum, part du débit d'origine :
+  // même une vidéo déjà petite doit maigrir
+  mini: [480, 600_000, 0.3],
+  leger: [720, 1_500_000, 0.5],
+  normal: [1080, 3_500_000, 0.8]
 };
 const SON = 128_000;
 /** Sans avancée pendant ce temps, la puce est considérée comme bloquée */
@@ -29,12 +31,20 @@ export interface Mesures {
   codec: string | null;
 }
 
+/** Partie de l'image à garder, en pixels de la vidéo telle qu'affichée */
+export interface Cadre {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
 /** Taille, cadence et débit de la vidéo convertie */
 export function viser(m: Mesures, poids: Poids) {
-  const [cote, debit] =
+  const [cote, debit, part] =
     poids === 'meilleur'
       ? // H.264 demande plus de place que HEVC ou AV1 à qualité égale
-        [Infinity, m.debit * (m.codec === 'avc' ? 1 : 1.5)]
+        [Infinity, Infinity, m.codec === 'avc' ? 1 : 1.5]
       : DEBITS[poids];
   const echelle = Math.min(1, cote / Math.min(m.largeur, m.hauteur));
   const pair = (taille: number) => Math.round((taille * echelle) / 2) * 2;
@@ -42,8 +52,7 @@ export function viser(m: Mesures, poids: Poids) {
     width: pair(m.largeur),
     height: pair(m.hauteur),
     frameRate: poids !== 'meilleur' && m.cadence > 31 ? 30 : undefined,
-    // Jamais plus lourd que l'original
-    bitrate: Math.round(poids === 'meilleur' ? debit : Math.min(debit, m.debit))
+    bitrate: Math.round(Math.min(debit, m.debit * part))
   };
 }
 
@@ -71,7 +80,8 @@ async function preparer(
   source: File,
   format: Format,
   poids: Poids,
-  arrete: () => boolean
+  arrete: () => boolean,
+  cadre?: Cadre
 ) {
   if (format === 'webm' || typeof VideoEncoder === 'undefined') return null;
   const M = await import('mediabunny');
@@ -95,7 +105,8 @@ async function preparer(
     const sonBon =
       !son || ['aac', 'mp3'].includes((await son.getCodec()) ?? '');
     // Même contenu, autre emballage : rien à recalculer
-    const copie = poids === 'meilleur' && codec === 'avc' && !hdr && sonBon;
+    const copie =
+      !cadre && poids === 'meilleur' && codec === 'avc' && !hdr && sonBon;
 
     const debitSon = son
       ? Math.min(
@@ -103,17 +114,23 @@ async function preparer(
           (await son.computePacketStats(120)).averageBitrate || SON
         )
       : 0;
+    // Une image plus petite demande moins, mais pas tout à fait en proportion
+    const partie = cadre
+      ? Math.min(1, (1.3 * cadre.width * cadre.height) / (largeur * hauteur))
+      : 1;
     const vise = viser(
       {
-        largeur,
-        hauteur,
+        largeur: cadre?.width ?? largeur,
+        hauteur: cadre?.height ?? hauteur,
         cadence: stats.averagePacketRate,
-        debit: Math.max(
-          200_000,
-          stats.averageBitrate,
-          // Le début d'une vidéo n'est pas toujours représentatif
-          (source.size * 8) / duree - debitSon
-        ),
+        debit:
+          partie *
+          Math.max(
+            200_000,
+            stats.averageBitrate,
+            // Le début d'une vidéo n'est pas toujours représentatif
+            (source.size * 8) / duree - debitSon
+          ),
         codec
       },
       poids
@@ -151,6 +168,7 @@ async function preparer(
           ? {}
           : {
               ...taille,
+              crop: cadre,
               fit: 'fill',
               codec: 'avc',
               quality: new M.Quality({ bitrate }),
@@ -217,9 +235,10 @@ export async function convertirPuce(
   format: Format,
   poids: Poids,
   onProgres: (pourcent: number) => void,
-  arrete: () => boolean
+  arrete: () => boolean,
+  cadre?: Cadre
 ): Promise<ArrayBuffer | null> {
-  const travail = await preparer(source, format, poids, arrete);
+  const travail = await preparer(source, format, poids, arrete, cadre);
   if (!travail) return null;
   try {
     return await travail.lancer(undefined, (part) =>

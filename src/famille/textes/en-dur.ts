@@ -21,6 +21,9 @@ export const EN_DUR: Record<string, Remplacements> = {
   'src/pages/tools/pdf/editor/meta.ts': {
     code: [["import('./index')", "import('../../../../famille/EditeurPdf')"]]
   },
+  'src/pages/tools/video/crop-video/meta.ts': {
+    code: [["import('./index')", "import('../../../../famille/RecadrerVideo')"]]
+  },
   'src/components/InputHeader.tsx': {
     code: [
       [

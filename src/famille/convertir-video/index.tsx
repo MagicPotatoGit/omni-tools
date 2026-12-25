@@ -11,6 +11,7 @@ import {
 import ToolVideoInput from '@components/input/ToolVideoInput';
 import ToolFileResult from '@components/result/ToolFileResult';
 import { CustomSnackBarContext } from '../../contexts/CustomSnackBarContext';
+import { useEcranAllume } from '../ecran';
 import { styleBouton } from '../styles';
 import {
   arreterCalculs,
@@ -29,6 +30,11 @@ const FORMATS: [Format, string][] = [
   ['webm', 'WebM (lent)']
 ];
 const POIDS: [Poids, string, string][] = [
+  [
+    'mini',
+    'Très léger',
+    'Le plus petit fichier, image moins nette. Image en 480p au maximum.'
+  ],
   ['leger', 'Léger', 'Pour envoyer par message. Image en 720p au maximum.'],
   ['normal', 'Normal', 'Bon équilibre. Image en 1080p au maximum.'],
   [
@@ -55,6 +61,12 @@ const environ = (secondes: number) =>
 const large = (e: Estimation) => e.max > e.octets * 1.2;
 const poidsPrevu = (e: Estimation) =>
   large(e) ? `${taille(e.min)} à ${taille(e.max)}` : `≈ ${taille(e.octets)}`;
+
+/** « , soit 77 % de moins » */
+const gain = (e: Estimation, source: File) => {
+  const moins = Math.round((1 - e.octets / source.size) * 100);
+  return moins >= 5 && !large(e) ? `, soit ${moins} % de moins` : '';
+};
 
 export default function ConvertirVideo() {
   const { showSnackBar } = useContext(CustomSnackBarContext);
@@ -86,25 +98,7 @@ export default function ConvertirVideo() {
   actif.current = enCours;
   // Quitter la page arrête le calcul
   useEffect(() => () => void (actif.current && arreterCalculs()), []);
-  // Un téléphone qui se met en veille interrompt la conversion
-  useEffect(() => {
-    if (!enCours) return;
-    let verrou: WakeLockSentinel | undefined;
-    let fini = false;
-    const garder = async () => {
-      if (document.visibilityState !== 'visible') return;
-      const v = await navigator.wakeLock?.request('screen').catch(() => {});
-      if (fini) v?.release();
-      else if (v) verrou = v;
-    };
-    garder();
-    document.addEventListener('visibilitychange', garder);
-    return () => {
-      fini = true;
-      document.removeEventListener('visibilitychange', garder);
-      verrou?.release();
-    };
-  }, [enCours]);
+  useEcranAllume(enCours);
   const demande = surDemande && poids === 'meilleur';
 
   // En arrière-plan : le réglage choisi d'abord, puis les autres
@@ -316,7 +310,7 @@ export default function ConvertirVideo() {
             setSurDemande(false);
           })}
           {choix(
-            'Poids',
+            'Compression',
             poids,
             POIDS.map(([p, texte, aide]) => {
               const e = estimations[p];
@@ -339,6 +333,7 @@ export default function ConvertirVideo() {
                   <>
                     {' '}
                     → après conversion : <b>{poidsPrevu(prevu)}</b>
+                    {gain(prevu, source)}
                   </>
                 )}
               </Typography>

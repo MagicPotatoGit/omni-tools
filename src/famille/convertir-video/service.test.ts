@@ -75,12 +75,12 @@ describe('viser', () => {
       bitrate: 25_500_000
     });
   });
-  it('n’alourdit pas une petite vidéo', () => {
+  it('allège aussi une petite vidéo', () => {
     const petite = { ...tel, largeur: 640, hauteur: 361, debit: 800_000 };
     expect(viser(petite, 'normal')).toMatchObject({
       width: 640,
       height: 362,
-      bitrate: 800_000
+      bitrate: 640_000
     });
   });
 });

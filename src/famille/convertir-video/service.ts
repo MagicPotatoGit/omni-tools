@@ -3,7 +3,7 @@ import { resetFFmpeg, runFFmpegTask } from 'lib/ffmpeg';
 import { arreterPuce, convertirPuce, estimerPuce } from './puce';
 
 export type Format = 'mp4' | 'mov' | 'mkv' | 'webm';
-export type Poids = 'leger' | 'normal' | 'meilleur';
+export type Poids = 'mini' | 'leger' | 'normal' | 'meilleur';
 
 const TYPES: Record<Format, string> = {
   mp4: 'video/mp4',
@@ -13,6 +13,7 @@ const TYPES: Record<Format, string> = {
 };
 /** cote : plus petit côté de l'image, au maximum */
 const REGLAGES: Record<Poids, { cote?: number; crf: string; vp8: string }> = {
+  mini: { cote: 480, crf: '30', vp8: '500k' },
   leger: { cote: 720, crf: '28', vp8: '1200k' },
   normal: { cote: 1080, crf: '23', vp8: '3000k' },
   meilleur: { crf: '19', vp8: '8000k' }

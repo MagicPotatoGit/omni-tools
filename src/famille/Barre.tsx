@@ -14,7 +14,7 @@ import type { Mode } from 'components/App';
 import { tools } from '@tools/index';
 import { CATEGORIES, NOM_SITE } from './config';
 import Tuile from './Tuile';
-import { POLICE } from './theme';
+import { POLICE, POLICE_TITRE } from './theme';
 
 const MODES: Record<Mode, { icone: string; texte: string }> = {
   light: { icone: 'ic:round-light-mode', texte: 'Affichage clair' },
@@ -22,10 +22,10 @@ const MODES: Record<Mode, { icone: string; texte: string }> = {
   system: { icone: 'ic:round-contrast', texte: 'Affichage automatique' }
 };
 /** Hauteur de la barre d'onglets du téléphone */
-const ONGLETS = 58;
+const ONGLETS = 64;
 const VERRE = {
-  backgroundColor: (t: { palette: { background: { paper: string } } }) =>
-    alpha(t.palette.background.paper, 0.82),
+  backgroundColor: (t: { palette: { background: { default: string } } }) =>
+    alpha(t.palette.background.default, 0.8),
   backgroundImage: 'none',
   backdropFilter: 'saturate(180%) blur(20px)',
   WebkitBackdropFilter: 'saturate(180%) blur(20px)'
@@ -59,6 +59,21 @@ export default function Barre({
         styles={(theme) => ({
           // L'auteur impose sa police à tout, avec !important
           'body, body *': { fontFamily: `${POLICE} !important` },
+          'body h1, body h2, body .MuiButton-root': {
+            fontFamily: `${POLICE_TITRE} !important`,
+            fontWeight: '700 !important'
+          },
+          // Fond doux, immobile derrière la page
+          'body::before': {
+            content: '""',
+            position: 'fixed',
+            inset: 0,
+            zIndex: -1,
+            background:
+              theme.palette.mode === 'dark'
+                ? 'linear-gradient(170deg, #191E35 30%, #33274C)'
+                : 'linear-gradient(170deg, #E9E1EA 30%, #F4DED3)'
+          },
           'body code, body pre, body .monaco-editor *': {
             fontFamily: 'ui-monospace, Consolas, monospace !important'
           },
@@ -69,7 +84,9 @@ export default function Barre({
             paddingLeft: 'env(safe-area-inset-left)',
             paddingRight: 'env(safe-area-inset-right)',
             [theme.breakpoints.down('md')]: {
-              paddingBottom: `calc(${ONGLETS}px + env(safe-area-inset-bottom))`
+              paddingBottom: `calc(${
+                ONGLETS + 20
+              }px + env(safe-area-inset-bottom))`
             }
           },
           // Au survol, l'auteur met les liens en bleu nuit : illisible en sombre
@@ -85,9 +102,7 @@ export default function Barre({
         sx={{
           ...VERRE,
           pt: 'env(safe-area-inset-top)',
-          color: 'text.primary',
-          borderBottom: 1,
-          borderColor: 'divider'
+          color: 'text.primary'
         }}
       >
         <Toolbar
@@ -181,18 +196,18 @@ export default function Barre({
         component="nav"
         aria-label="Onglets"
         sx={{
-          ...VERRE,
           display: { xs: 'flex', md: 'none' },
           position: 'fixed',
           zIndex: 'appBar',
-          left: 0,
-          right: 0,
-          bottom: 0,
-          justifyContent: 'space-evenly',
-          px: 0.5,
-          pb: 'env(safe-area-inset-bottom)',
-          borderTop: 1,
-          borderColor: 'divider'
+          left: 12,
+          right: 12,
+          bottom: 'calc(10px + env(safe-area-inset-bottom))',
+          maxWidth: 560,
+          mx: 'auto',
+          px: 0.75,
+          borderRadius: '32px',
+          bgcolor: (t) => (t.palette.mode === 'dark' ? '#3A4066' : '#3B3563'),
+          boxShadow: '0 8px 24px rgba(30,20,60,.35)'
         }}
       >
         {[{ type: '', titre: 'Accueil', icone: 'mdi:home' }, ...CATEGORIES].map(
@@ -204,6 +219,8 @@ export default function Barre({
                 component={Link}
                 to={onglet.type ? `/categories/${onglet.type}` : '/'}
                 aria-current={choisi ? 'page' : undefined}
+                // Un nouvel appui sur l'onglet affiché remonte en haut
+                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
                 sx={{
                   flex: 1,
                   maxWidth: 110,
@@ -216,10 +233,22 @@ export default function Barre({
                   fontSize: 11,
                   fontWeight: 600,
                   textDecoration: 'none',
-                  '&&': { color: choisi ? 'primary.main' : 'text.secondary' }
+                  '&&': { color: choisi ? '#fff' : '#D3CCE4' }
                 }}
               >
-                <Icon icon={onglet.icone} fontSize={26} />
+                <Box
+                  component="span"
+                  sx={{
+                    display: 'flex',
+                    px: 1.5,
+                    py: 0.375,
+                    borderRadius: 99,
+                    bgcolor: choisi ? '#CC5A48' : 'transparent',
+                    transition: 'background-color .2s'
+                  }}
+                >
+                  <Icon icon={onglet.icone} fontSize={25} />
+                </Box>
                 {onglet.titre}
               </Box>
             );

@@ -8,7 +8,7 @@ export default function PiedDePage() {
       variant="body2"
       color="text.secondary"
       textAlign="center"
-      sx={{ py: 3, px: 2, backgroundColor: 'background.default' }}
+      sx={{ py: 3, px: 2 }}
     >
       D&apos;après{' '}
       <Link

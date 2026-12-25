@@ -182,6 +182,8 @@ export const EN_DUR: Record<string, Remplacements> = {
     code: [
       ['        padding: 2,', '        padding: { xs: 2, md: 2.5 },'],
       ['        <SettingsIcon />\n', ''],
+      // Cet espacement décalait les réglages vers la droite
+      ["<Stack direction={'row'} spacing={2}>", "<Stack direction={'row'}>"],
       ['fontSize={22}', 'component="h2" fontSize={20} fontWeight={700}']
     ]
   },
@@ -195,6 +197,19 @@ export const EN_DUR: Record<string, Remplacements> = {
       ['fontSize={12} mt={1}', 'fontSize={13} color="text.secondary" mt={0.5}']
     ]
   },
+  // Toute la ligne se touche, et le choix retenu est coloré
+  'src/components/options/SimpleRadio.tsx': {
+    code: [
+      [
+        "sx={{ mt: 2, mb: 1, cursor: 'pointer' }}",
+        "sx={{ mt: 1, mb: 0.75, minHeight: 52, pr: 2, borderRadius: '16px', cursor: 'pointer', bgcolor: checked ? 'action.selected' : 'action.hover' }}"
+      ],
+      [
+        'ml={2} fontSize={globalDescriptionFontSize}',
+        'ml={1.5} mb={1.5} color="text.secondary" fontSize={globalDescriptionFontSize + 1}'
+      ]
+    ]
+  },
   'src/components/options/TextFieldWithDesc.tsx': {
     code: [['fontSize={12}', 'fontSize={13} color="text.secondary"']]
   },
@@ -204,12 +219,9 @@ export const EN_DUR: Record<string, Remplacements> = {
   'src/components/Loading.tsx': { code: [['>Loading<', '>Chargement<']] },
   'src/components/ScrollToTopButton.tsx': {
     textes: { 'Scroll to top': 'Revenir en haut' },
-    // Au-dessus des onglets du téléphone
+    // Sur téléphone, un appui sur l'onglet affiché remplace ce bouton
     code: [
-      [
-        'bottom: 20,',
-        "bottom: { xs: 'calc(74px + env(safe-area-inset-bottom))', md: 24 },"
-      ],
+      ["display: 'flex',", "display: { xs: 'none', md: 'flex' },"],
       [
         "width: '40px',\n        height: '40px'",
         "width: '44px',\n        height: '44px'"
@@ -224,8 +236,18 @@ export const EN_DUR: Record<string, Remplacements> = {
       ],
       [
         "import AllTools from './allTools/AllTools';",
-        "import AllTools from '../famille/AutresOutils';"
+        "import AllTools from '../famille/AutresOutils';\nimport Ambiance from '../famille/Ambiance';"
       ],
+      // Boutons et réglages prennent la couleur de la catégorie
+      [
+        "    <Box\n      width={'100%'}",
+        "    <Ambiance type={type}><Box\n      width={'100%'}"
+      ],
+      [
+        '      </Box>\n    </Box>\n  );\n}',
+        '      </Box>\n    </Box></Ambiance>\n  );\n}'
+      ],
+      ["sx={{ backgroundColor: 'background.default' }}", 'sx={{}}'],
       [
         "<Box width={'85%'}>",
         "<Box sx={{ width: { xs: '92%', md: '85%' }, maxWidth: 1200 }}>"

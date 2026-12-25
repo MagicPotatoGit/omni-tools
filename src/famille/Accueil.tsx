@@ -4,44 +4,30 @@ import {
   Container,
   InputAdornment,
   TextField,
-  Typography
+  Typography,
+  useTheme
 } from '@mui/material';
 import { Icon } from '@iconify/react';
 import { Helmet } from 'react-helmet';
 import { useTranslation } from 'react-i18next';
 import { filterTools, tools } from '@tools/index';
-import type { DefinedTool, ToolCategory } from '@tools/defineTool';
+import type { ToolCategory } from '@tools/defineTool';
 import { getBookmarkedToolPaths } from '@utils/bookmark';
 import { validNamespaces } from '../i18n';
+import Bandeau from './Bandeau';
 import { CATEGORIES, NOM_SITE } from './config';
 import Grille from './Grille';
+import MenuCategories from './MenuCategories';
+import { GrandPaysage } from './Paysage';
 
 /** Accueil, ou une seule catégorie si `categorie` est fournie */
 export default function Accueil({ categorie }: { categorie?: ToolCategory }) {
   const { t } = useTranslation(validNamespaces);
+  const sombre = useTheme().palette.mode === 'dark';
   const [recherche, setRecherche] = useState('');
   const [favoris, setFavoris] = useState(getBookmarkedToolPaths);
 
-  const categories = CATEGORIES.filter(
-    ({ type }) => !categorie || type === categorie
-  );
-  const section = (titre: string, outils: DefinedTool[]) => (
-    <Box component="section" key={titre} mb={4}>
-      {!categorie && (
-        <Typography
-          component="h2"
-          fontSize={22}
-          fontWeight={700}
-          letterSpacing="-.01em"
-          mb={1.25}
-        >
-          {titre}
-        </Typography>
-      )}
-      <Grille outils={outils} onFavoris={setFavoris} />
-    </Box>
-  );
-
+  const seule = CATEGORIES.find(({ type }) => type === categorie);
   const visibles = tools.filter(({ type }) => !categorie || type === categorie);
   // Un ancien favori qui vise un outil masqué est simplement ignoré
   const outilsFavoris = favoris.flatMap(
@@ -51,69 +37,82 @@ export default function Accueil({ categorie }: { categorie?: ToolCategory }) {
     ? filterTools(visibles, recherche, [], t)
     : null;
 
+  const champ = (
+    <TextField
+      type="search"
+      value={recherche}
+      onChange={(e) => setRecherche(e.target.value)}
+      placeholder="Rechercher : photo, PDF..."
+      inputProps={{ 'aria-label': 'Rechercher un outil' }}
+      InputProps={{
+        startAdornment: (
+          <InputAdornment position="start">
+            <Icon icon="mdi:magnify" fontSize={26} />
+          </InputAdornment>
+        ),
+        sx: {
+          height: 56,
+          borderRadius: '28px',
+          px: 2.5,
+          bgcolor: 'background.paper',
+          boxShadow: 8,
+          '& fieldset': { borderColor: 'transparent' }
+        }
+      }}
+      sx={{
+        display: 'block',
+        width: '100%',
+        maxWidth: 560,
+        mx: 'auto',
+        borderRadius: '28px',
+        '& > div': { width: '100%' }
+      }}
+    />
+  );
+
   return (
-    <Box sx={{ backgroundColor: 'background.default', minHeight: '80vh' }}>
+    <Box sx={{ minHeight: '80vh' }}>
       <Helmet>
-        <title>
-          {categorie ? `${categories[0].titre} - ${NOM_SITE}` : NOM_SITE}
-        </title>
+        <title>{seule ? `${seule.titre} - ${NOM_SITE}` : NOM_SITE}</title>
       </Helmet>
-      <Container maxWidth="lg" sx={{ py: { xs: 3, md: 5 } }}>
-        <Box
-          sx={{
-            display: 'flex',
-            flexDirection: { xs: 'column', md: 'row' },
-            alignItems: { md: 'center' },
-            justifyContent: 'space-between',
-            gap: 2,
-            mb: { xs: 3, md: 4 }
-          }}
-        >
-          <Box>
+      <Container maxWidth="lg" sx={{ pt: { xs: 1, md: 3 }, pb: 4 }}>
+        {seule ? (
+          <Bandeau type={seule.type} icone={seule.icone} titre={seule.titre} />
+        ) : (
+          <Box
+            sx={{
+              position: 'relative',
+              overflow: 'hidden',
+              height: { xs: 232, md: 290 },
+              px: { xs: 2.5, md: 5 },
+              pt: { xs: 2.75, md: 4.5 },
+              borderRadius: '32px',
+              color: sombre ? '#fff' : '#2B2650'
+            }}
+          >
+            <GrandPaysage sombre={sombre} />
             <Typography
               component="h1"
-              fontWeight={700}
-              fontSize={{ xs: 32, md: 40 }}
-              lineHeight={1.15}
-              letterSpacing="-.025em"
+              position="relative"
+              fontSize={{ xs: 'min(27px, 7vw)', md: 44 }}
+              lineHeight={1.12}
             >
-              {categorie ? categories[0].titre : 'Que voulez-vous faire ?'}
+              Que voulez-vous faire&nbsp;?
             </Typography>
             <Typography
-              color="text.secondary"
+              position="relative"
               mt={1}
+              fontWeight={600}
               sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}
             >
-              <Box
-                component="span"
-                sx={{ color: 'success.main', display: 'flex' }}
-              >
-                <Icon icon="mdi:shield-lock" fontSize={20} />
-              </Box>
+              <Icon icon="mdi:shield-lock" fontSize={20} />
               Vos fichiers restent sur votre appareil.
             </Typography>
           </Box>
-          <TextField
-            type="search"
-            value={recherche}
-            onChange={(e) => setRecherche(e.target.value)}
-            placeholder="Photo, PDF, musique..."
-            inputProps={{ 'aria-label': 'Rechercher un outil' }}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <Icon icon="mdi:magnify" fontSize={24} />
-                </InputAdornment>
-              ),
-              sx: {
-                height: 50,
-                borderRadius: '16px',
-                bgcolor: 'background.paper',
-                '& fieldset': { borderColor: 'transparent' }
-              }
-            }}
-            sx={{ width: { xs: '100%', md: 400 }, flexShrink: 0 }}
-          />
+        )}
+        {/* La recherche chevauche le bas du paysage */}
+        <Box sx={{ position: 'relative', mt: '-28px', mb: 3, px: 2 }}>
+          {champ}
         </Box>
         {trouves ? (
           trouves.length > 0 ? (
@@ -123,17 +122,19 @@ export default function Accueil({ categorie }: { categorie?: ToolCategory }) {
               Aucun outil trouvé. Essayez un autre mot.
             </Typography>
           )
+        ) : seule ? (
+          <Grille outils={visibles} onFavoris={setFavoris} />
         ) : (
           <>
-            {!categorie &&
-              outilsFavoris.length > 0 &&
-              section('Favoris', outilsFavoris)}
-            {categories.map(({ type, titre }) =>
-              section(
-                titre,
-                visibles.filter((outil) => outil.type === type)
-              )
+            {outilsFavoris.length > 0 && (
+              <Box component="section" mb={3}>
+                <Typography component="h2" fontSize={22} mb={1.25} px={0.5}>
+                  Favoris
+                </Typography>
+                <Grille outils={outilsFavoris} onFavoris={setFavoris} />
+              </Box>
             )}
+            <MenuCategories onFavoris={setFavoris} />
           </>
         )}
       </Container>

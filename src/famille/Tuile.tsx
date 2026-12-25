@@ -14,8 +14,8 @@ export default function Tuile({
   cote?: number;
 }) {
   const [clair, fonce] = CATEGORIES.find((c) => c.type === type)?.degrade ?? [
-    '#4DA3FF',
-    '#0071E3'
+    '#CC5A48',
+    '#9E3557'
   ];
   return (
     <Box
@@ -28,7 +28,7 @@ export default function Tuile({
         alignItems: 'center',
         justifyContent: 'center',
         color: '#fff',
-        borderRadius: `${Math.round(cote * 0.26)}px`,
+        borderRadius: `${Math.round(cote * 0.32)}px`,
         background: `linear-gradient(160deg, ${clair}, ${fonce})`
       }}
     >

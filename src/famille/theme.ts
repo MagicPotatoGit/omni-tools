@@ -1,21 +1,28 @@
-import { alpha, createTheme, type Theme } from '@mui/material';
+import { alpha, createTheme, darken, type Theme } from '@mui/material';
+import { CATEGORIES } from './config';
 
 /**
- * Apparence du site, dans l'esprit d'une application de téléphone : fond gris
- * clair, panneaux blancs arrondis, boutons en gélule, interrupteurs.
+ * Apparence du site, dans l'esprit d'une application de téléphone : tons de
+ * couchant, panneaux arrondis, boutons en gélule, interrupteurs.
  * Remplace `config/muiConfig.ts` de l'auteur, qui reste intact.
  */
 const POLICE =
   '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
 
-const creer = (sombre: boolean): Theme => {
-  const bleu = sombre ? '#4DA3FF' : '#0071E3';
+/** Titres : arrondis comme ceux d'Apple, sinon la police du site */
+export const POLICE_TITRE = `ui-rounded, Quicksand, ${POLICE}`;
+
+const creer = (
+  sombre: boolean,
+  [clair, vif]: [string, string] = ['#BC4A42', '#FF9D85']
+): Theme => {
+  const teinteSite = sombre ? vif : clair;
   // Texte blanc dessus : assez foncé pour rester lisible
-  const plein = sombre ? '#0A6FDB' : '#0071E3';
-  const douce = sombre ? 'none' : '0 1px 2px rgba(0,0,0,.04)';
+  const plein = clair;
+  const douce = sombre ? 'none' : '0 2px 10px rgba(70,45,90,.07)';
   const portee = sombre
     ? '0 8px 30px rgba(0,0,0,.5)'
-    : '0 8px 30px rgba(0,0,0,.12)';
+    : '0 8px 28px rgba(70,45,90,.18)';
   const base = createTheme({
     shape: { borderRadius: 10 },
     typography: {
@@ -25,23 +32,32 @@ const creer = (sombre: boolean): Theme => {
     zIndex: { snackbar: 100000 },
     palette: {
       mode: sombre ? 'dark' : 'light',
-      primary: { main: bleu, contrastText: '#fff' },
+      primary: {
+        main: teinteSite,
+        // Fond des boutons pleins, toujours sous un texte blanc
+        dark: plein,
+        contrastText: sombre ? '#1D1B42' : '#fff'
+      },
       error: { main: sombre ? '#FF6961' : '#D70015' },
       success: { main: sombre ? '#30D158' : '#248A3D' },
-      divider: sombre ? 'rgba(255,255,255,.14)' : 'rgba(60,60,67,.16)',
+      action: {
+        selected: alpha(teinteSite, 0.2),
+        hover: sombre ? 'rgba(200,200,255,.09)' : 'rgba(70,45,90,.07)'
+      },
+      divider: sombre ? 'rgba(255,255,255,.13)' : 'rgba(60,45,90,.15)',
       text: sombre
-        ? { primary: '#fff', secondary: '#A1A1A8' }
-        : { primary: '#1C1C1E', secondary: '#65656B' },
+        ? { primary: '#F7F3F6', secondary: '#B9B3CC' }
+        : { primary: '#2B2650', secondary: '#5C5673' },
       background: {
-        default: sombre ? '#000' : '#F2F2F7',
-        paper: sombre ? '#1C1C1E' : '#fff',
-        hover: sombre ? '#2C2C2E' : '#F7F7FA',
-        lightSecondary: sombre ? '#1C1C1E' : '#fff',
+        default: sombre ? '#191E35' : '#E9E1EA',
+        paper: sombre ? '#282D49' : '#FBF6F5',
+        hover: sombre ? '#323857' : '#F4EAEA',
+        lightSecondary: sombre ? '#282D49' : '#FBF6F5',
         darkSecondary: sombre ? '#3C5F8A' : '#5581b5'
       }
     }
   });
-  const gris = sombre ? 'rgba(118,118,128,.36)' : 'rgba(118,118,128,.16)';
+  const gris = sombre ? 'rgba(150,150,190,.24)' : 'rgba(90,70,120,.14)';
   return createTheme(base, {
     // Les ombres marquées de l'auteur deviennent un simple relief
     shadows: base.shadows.map((ombre, i) =>
@@ -61,7 +77,7 @@ const creer = (sombre: boolean): Theme => {
           contained: {
             color: '#fff',
             backgroundColor: plein,
-            '&:hover': { backgroundColor: sombre ? '#1C7FE8' : '#0062C4' },
+            '&:hover': { backgroundColor: plein, filter: 'brightness(1.08)' },
             '&.Mui-disabled': {
               backgroundColor: gris,
               color: base.palette.text.disabled
@@ -70,11 +86,11 @@ const creer = (sombre: boolean): Theme => {
           // Bouton secondaire : teinté, sans trait
           outlined: ({ ownerState }: { ownerState: { color?: string } }) => {
             const rouge = ownerState.color === 'error';
-            const teinte = rouge ? base.palette.error.main : bleu;
-            const fond = alpha(teinte, sombre ? 0.2 : 0.1);
+            const teinte = rouge ? base.palette.error.main : teinteSite;
+            const fond = alpha(teinte, sombre ? 0.17 : 0.11);
             return {
               border: 0,
-              color: rouge || sombre ? teinte : '#005FC1',
+              color: sombre ? teinte : darken(teinte, 0.25),
               backgroundColor: fond,
               '&:hover': {
                 border: 0,
@@ -109,12 +125,12 @@ const creer = (sombre: boolean): Theme => {
               transform: 'translateX(20px)',
               color: '#fff',
               '& + .MuiSwitch-track': {
-                backgroundColor: sombre ? '#30D158' : '#34C759',
+                backgroundColor: plein,
                 opacity: 1
               }
             },
             '&.Mui-focusVisible + .MuiSwitch-track': {
-              outline: `3px solid ${alpha(bleu, 0.5)}`
+              outline: `3px solid ${alpha(teinteSite, 0.5)}`
             }
           },
           thumb: {
@@ -126,7 +142,7 @@ const creer = (sombre: boolean): Theme => {
           track: {
             borderRadius: 16,
             opacity: 1,
-            backgroundColor: sombre ? '#48484A' : '#D1D1D6'
+            backgroundColor: sombre ? '#4A5075' : '#CFC4D3'
           }
         }
       },
@@ -145,6 +161,18 @@ const creer = (sombre: boolean): Theme => {
       MuiTooltip: { styleOverrides: { tooltip: { borderRadius: 8 } } }
     }
   });
+};
+
+const parCategorie = new Map<string, Theme>();
+/** Thème du site, avec la couleur d'une catégorie */
+export const themeCategorie = (type: string, sombre: boolean): Theme => {
+  const cle = `${type} ${sombre}`;
+  let theme = parCategorie.get(cle);
+  if (!theme) {
+    theme = creer(sombre, CATEGORIES.find((c) => c.type === type)?.accent);
+    parCategorie.set(cle, theme);
+  }
+  return theme;
 };
 
 export const lightTheme = creer(false);

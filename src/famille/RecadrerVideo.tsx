@@ -242,7 +242,7 @@ export default function RecadrerVideo() {
           '& .ReactCrop': {
             '--rc-drag-handle-size': '18px',
             '--rc-drag-handle-mobile-size': '30px',
-            '--rc-drag-handle-bg-colour': '#1976d2',
+            '--rc-drag-handle-bg-colour': '#9C4480',
             '--rc-border-color': '#fff',
             touchAction: 'none',
             maxWidth: '100%',

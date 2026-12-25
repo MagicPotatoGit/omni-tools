@@ -1,6 +1,6 @@
 /** Bouton assez grand pour le doigt (44 px au moins) */
 export const styleBouton = {
-  minHeight: 46,
+  minHeight: 50,
   px: 2.75,
   fontSize: 16,
   fontWeight: 600,
@@ -18,7 +18,7 @@ export const styleRangee = {
 
 /** Choix côte à côte : gris, et bleu plein pour celui qui est retenu */
 export const styleChoix = {
-  minHeight: 46,
+  minHeight: 50,
   px: 2.25,
   fontSize: 15,
   fontWeight: 600,
@@ -32,7 +32,6 @@ export const styleChoix = {
   },
   '&&.Mui-selected, &&.Mui-selected:hover': {
     color: '#fff',
-    bgcolor: (theme: { palette: { mode: string } }) =>
-      theme.palette.mode === 'dark' ? '#0A6FDB' : '#0071E3'
+    bgcolor: 'primary.dark'
   }
 } as const;

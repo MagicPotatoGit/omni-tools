@@ -16,6 +16,8 @@ export interface CategorieFamille {
   icone: string;
   /** Dégradé des tuiles, du clair au foncé */
   degrade: [string, string];
+  /** Boutons et réglages : en clair, en sombre */
+  accent: [string, string];
   /** Adresse de l'outil → mots français supplémentaires pour la recherche */
   outils: Record<string, string[]>;
 }
@@ -25,7 +27,8 @@ export const CATEGORIES: CategorieFamille[] = [
     type: 'image-generic',
     titre: 'Images',
     icone: 'mdi:image-multiple',
-    degrade: ['#4CC2FF', '#0A84FF'],
+    degrade: ['#CC5A48', '#9E3557'],
+    accent: ['#BC4A42', '#FF9D85'],
     outils: {
       'image-generic/crop': ['recadrer', 'couper', 'photo'],
       'image-generic/resize': ['agrandir', 'réduire', 'taille', 'photo'],
@@ -44,7 +47,8 @@ export const CATEGORIES: CategorieFamille[] = [
     type: 'video',
     titre: 'Vidéo',
     icone: 'mdi:video',
-    degrade: ['#C77DFF', '#8944E8'],
+    degrade: ['#A9528A', '#6F3D80'],
+    accent: ['#9C4480', '#EE9CCB'],
     outils: {
       'video/convertir': ['format', 'iphone', 'alléger', 'réduire', 'film'],
       'video/trim': ['couper', 'raccourcir', 'film'],
@@ -62,7 +66,8 @@ export const CATEGORIES: CategorieFamille[] = [
     type: 'audio',
     titre: 'Audio',
     icone: 'mdi:music-note',
-    degrade: ['#FFB547', '#FF7A00'],
+    degrade: ['#6462B8', '#3F438A'],
+    accent: ['#5553AE', '#B0B1FF'],
     outils: {
       'audio/trim': ['couper', 'sonnerie', 'musique', 'son'],
       'audio/merge-audio': ['assembler', 'coller', 'musique', 'son'],
@@ -75,7 +80,8 @@ export const CATEGORIES: CategorieFamille[] = [
     type: 'pdf',
     titre: 'PDF',
     icone: 'mdi:file-document',
-    degrade: ['#FF7A70', '#E5342B'],
+    degrade: ['#2F7F8B', '#24566F'],
+    accent: ['#27707F', '#7FD0D6'],
     outils: {
       'pdf/merge-pdf': ['assembler', 'réunir', 'joindre'],
       'pdf/split-pdf': ['séparer', 'découper', 'extraire', 'pages'],
@@ -92,7 +98,8 @@ export const CATEGORIES: CategorieFamille[] = [
     type: 'string',
     titre: 'École',
     icone: 'mdi:school',
-    degrade: ['#5BD778', '#1E9E45'],
+    degrade: ['#AF7029', '#85492A'],
+    accent: ['#93581E', '#F2BE7C'],
     outils: {
       'string/statistics': ['compter', 'mots', 'caractères', 'rédaction'],
       'time/time-between-dates': ['durée', 'jours', 'âge', 'calendrier'],

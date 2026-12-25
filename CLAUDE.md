@@ -21,6 +21,8 @@ tag `v0.7.0`.
 | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | `config.ts`                                                                     | Liste blanche, catégories, mots-clés de recherche                         |
 | `theme.ts`, `styles.ts`                                                         | Apparence : couleurs, police, boutons (remplace `muiConfig.ts`)           |
+| `MenuCategories.tsx`, `Bandeau.tsx`, `Paysage.tsx`                              | Catégories à déplier, titres illustrés (dessins SVG à nous)               |
+| `Ambiance.tsx`                                                                  | Couleur de la catégorie sur les boutons et réglages d'un outil            |
 | `dessins.ts`, `Tuile.tsx`                                                       | Icône de chaque outil, dans une tuile de la couleur de sa catégorie       |
 | `outils.ts`                                                                     | Filtre les outils et change leur catégorie affichée                       |
 | `Barre`, `Accueil`, `Categorie`, `Grille`, `CarteOutil`, `EnTete`, `PiedDePage` | Écrans                                                                    |

@@ -135,11 +135,15 @@ export default function Barre({
               alt=""
               sx={{ width: { xs: 46, md: 60 }, height: { xs: 46, md: 60 } }}
             />
-            {/* Sur ordinateur, le logo suffit : les catégories sont au centre */}
+            {/* Sur deux lignes si l'écran est étroit : le menu garde sa place */}
             <Box
               component="span"
               sx={{
-                display: { md: 'none' },
+                fontSize: { md: 18, lg: 21 },
+                lineHeight: 1.15,
+                minWidth: { md: 92, lg: 0 },
+                width: { md: 92, lg: 'auto' },
+                whiteSpace: { md: 'normal', lg: 'nowrap' },
                 fontFamily: `${POLICE_TITRE} !important`
               }}
             >

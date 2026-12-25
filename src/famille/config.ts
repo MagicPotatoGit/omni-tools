@@ -45,6 +45,7 @@ export const CATEGORIES: CategorieFamille[] = [
     icone: 'mdi:video',
     couleur: '#AB6993',
     outils: {
+      'video/convertir': ['format', 'iphone', 'alléger', 'réduire', 'film'],
       'video/trim': ['couper', 'raccourcir', 'film'],
       'video/crop-video': ['rogner', 'cadrer', 'film'],
       'video/rotate': ['tourner', 'orientation', 'film'],

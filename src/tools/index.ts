@@ -17,6 +17,7 @@ import { convertersTools } from '../pages/tools/converters';
 import { TFunction } from 'i18next';
 import { FullI18nKey, I18nNamespaces } from '../i18n';
 import { garderOutilsFamille } from '../famille/outils';
+import { convertirVideo } from '../famille/convertir-video/meta';
 
 const toolCategoriesOrder: ToolCategory[] = [
   'image-generic',
@@ -46,7 +47,8 @@ export const tools: DefinedTool[] = garderOutilsFamille([
   ...timeTools,
   ...audioTools,
   ...xmlTools,
-  ...convertersTools
+  ...convertersTools,
+  convertirVideo
 ]);
 const categoriesConfig: {
   type: ToolCategory;

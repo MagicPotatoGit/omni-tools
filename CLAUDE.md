@@ -1,6 +1,6 @@
 # Les Outils de la Famille
 
-Fork d'[OmniTools](https://github.com/iib0011/omni-tools) (licence MIT) : 38 outils
+Fork d'[OmniTools](https://github.com/iib0011/omni-tools) (licence MIT) : 39 outils
 choisis, en français, dans 5 catégories. Branche de travail : `famille`, partie du
 tag `v0.7.0`.
 
@@ -29,6 +29,7 @@ tag `v0.7.0`.
 | `moteurs.ts`                                                | Récupère les moteurs lourds à la compilation, avec contrôle SHA-256       |
 | `icones.json`                                               | Icônes embarquées, à régénérer avec `node src/famille/generer-icones.mjs` |
 | `ZoneFichier`, `PiedEntree`, `PiedResultat`, `Bouton*.tsx`  | Choix de fichier, Coller, Copier, Partager, branchés par `en-dur.ts`      |
+| `convertir-video/`                                          | Outil à nous, ajouté dans `src/tools/index.ts`                            |
 | `EditeurPdf.tsx`, `AutresOutils.tsx`, `Attente.tsx`         | Page de l’éditeur PDF, bas de page des outils, résultat vide              |
 
 Le plugin est inactif pendant les tests : ceux de l'auteur vérifient ses textes

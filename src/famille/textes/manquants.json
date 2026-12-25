@@ -185,5 +185,8 @@
   "video:resize.resultTitle": "Vidéo redimensionnée",
   "video:resize.shortDescription": "Changer la taille d'une vidéo",
   "video:resize.title": "Redimensionner une vidéo",
-  "video:resize.width": "Largeur (pixels)"
+  "video:resize.width": "Largeur (pixels)",
+  "video:convertir.title": "Convertir une vidéo",
+  "video:convertir.shortDescription": "Mettre une vidéo en MP4, lisible partout, et plus légère",
+  "video:convertir.description": "Transformez une vidéo de téléphone ou d'ordinateur en MP4, un format léger qui se lit partout. Tout se passe sur votre appareil : idéal pour les vidéos courtes."
 }

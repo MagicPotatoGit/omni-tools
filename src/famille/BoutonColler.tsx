@@ -66,7 +66,7 @@ export default function BoutonColler({ onImage, onTexte }: Props) {
         coller();
       }}
       startIcon={<ContentPasteIcon />}
-      sx={{ ...styleBouton, bgcolor: 'background.paper' }}
+      sx={styleBouton}
     >
       {onTexte ? 'Coller' : 'Coller une image'}
     </Button>

@@ -1,10 +1,10 @@
-import { Box, IconButton, Paper, Typography } from '@mui/material';
-import { Icon } from '@iconify/react';
+import { Box, Typography } from '@mui/material';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { DefinedTool } from '@tools/defineTool';
 import { validNamespaces } from '../i18n';
-import { CATEGORIES } from './config';
+import BoutonFavori from './BoutonFavori';
+import Tuile from './Tuile';
 
 export default function CarteOutil({
   outil,
@@ -17,16 +17,31 @@ export default function CarteOutil({
 }) {
   const { t } = useTranslation(validNamespaces);
   const nom = t(outil.name);
-  const couleur = CATEGORIES.find(({ type }) => type === outil.type)?.couleur;
   return (
-    <Paper
-      variant="outlined"
+    <Box
       sx={{
+        position: 'relative',
         display: 'flex',
         alignItems: 'center',
-        height: '100%',
-        borderRadius: 3,
-        '&:hover': { borderColor: 'primary.main' }
+        bgcolor: 'background.paper',
+        borderRadius: { xs: 0, sm: '20px' },
+        boxShadow: { xs: 0, sm: 1 },
+        transition: 'transform .15s, box-shadow .15s',
+        // Sur téléphone, un trait fin entre deux lignes, aligné sur le texte
+        '&:not(:last-of-type)::after': {
+          content: '""',
+          display: { xs: 'block', sm: 'none' },
+          position: 'absolute',
+          left: 72,
+          right: 0,
+          bottom: 0,
+          borderBottom: 1,
+          borderColor: 'divider'
+        },
+        '&:active': { bgcolor: 'background.hover' },
+        '@media (hover: hover) and (min-width: 600px)': {
+          '&:hover': { transform: 'translateY(-2px)', boxShadow: 8 }
+        }
       }}
     >
       <Box
@@ -35,41 +50,28 @@ export default function CarteOutil({
         sx={{
           display: 'flex',
           alignItems: 'center',
-          gap: 1.5,
+          gap: 1.75,
           flex: 1,
           minWidth: 0,
-          p: 1.5,
-          color: 'inherit',
+          py: 1.5,
+          pl: 1.75,
+          '&&': { color: 'text.primary' },
           textDecoration: 'none'
         }}
       >
-        <Box sx={{ color: couleur, display: 'flex', flexShrink: 0 }}>
-          <Icon icon={outil.icon} fontSize={34} />
-        </Box>
+        <Tuile icone={outil.icon as string} type={outil.type} />
         <Box minWidth={0}>
-          <Typography fontWeight={700} lineHeight={1.3}>
+          <Typography fontSize={16} fontWeight={600} lineHeight={1.3}>
             {nom}
           </Typography>
-          <Typography variant="body2" color="text.secondary">
+          <Typography fontSize={13.5} lineHeight={1.35} color="text.secondary">
             {t(outil.shortDescription)}
           </Typography>
         </Box>
       </Box>
-      <IconButton
-        onClick={onFavori}
-        aria-pressed={favori}
-        aria-label={
-          favori
-            ? `Retirer « ${nom} » des favoris`
-            : `Ajouter « ${nom} » aux favoris`
-        }
-        sx={{ mr: 0.5, color: favori ? 'primary.main' : 'text.disabled' }}
-      >
-        <Icon
-          icon={favori ? 'mdi:bookmark' : 'mdi:bookmark-plus-outline'}
-          fontSize={22}
-        />
-      </IconButton>
-    </Paper>
+      <Box px={0.5}>
+        <BoutonFavori nom={nom} favori={favori} onClick={onFavori} />
+      </Box>
+    </Box>
   );
 }

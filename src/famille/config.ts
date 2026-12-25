@@ -14,7 +14,8 @@ export interface CategorieFamille {
   type: ToolCategory;
   titre: string;
   icone: string;
-  couleur: string;
+  /** Dégradé des tuiles, du clair au foncé */
+  degrade: [string, string];
   /** Adresse de l'outil → mots français supplémentaires pour la recherche */
   outils: Record<string, string[]>;
 }
@@ -24,7 +25,7 @@ export const CATEGORIES: CategorieFamille[] = [
     type: 'image-generic',
     titre: 'Images',
     icone: 'mdi:image-multiple',
-    couleur: '#3CB6E2',
+    degrade: ['#4CC2FF', '#0A84FF'],
     outils: {
       'image-generic/crop': ['recadrer', 'couper', 'photo'],
       'image-generic/resize': ['agrandir', 'réduire', 'taille', 'photo'],
@@ -43,7 +44,7 @@ export const CATEGORIES: CategorieFamille[] = [
     type: 'video',
     titre: 'Vidéo',
     icone: 'mdi:video',
-    couleur: '#AB6993',
+    degrade: ['#C77DFF', '#8944E8'],
     outils: {
       'video/convertir': ['format', 'iphone', 'alléger', 'réduire', 'film'],
       'video/trim': ['couper', 'raccourcir', 'film'],
@@ -61,7 +62,7 @@ export const CATEGORIES: CategorieFamille[] = [
     type: 'audio',
     titre: 'Audio',
     icone: 'mdi:music-note',
-    couleur: '#8FBC5D',
+    degrade: ['#FFB547', '#FF7A00'],
     outils: {
       'audio/trim': ['couper', 'sonnerie', 'musique', 'son'],
       'audio/merge-audio': ['assembler', 'coller', 'musique', 'son'],
@@ -73,8 +74,8 @@ export const CATEGORIES: CategorieFamille[] = [
   {
     type: 'pdf',
     titre: 'PDF',
-    icone: 'mdi:file-document-edit',
-    couleur: '#E06C5A',
+    icone: 'mdi:file-document',
+    degrade: ['#FF7A70', '#E5342B'],
     outils: {
       'pdf/merge-pdf': ['assembler', 'réunir', 'joindre'],
       'pdf/split-pdf': ['séparer', 'découper', 'extraire', 'pages'],
@@ -91,7 +92,7 @@ export const CATEGORIES: CategorieFamille[] = [
     type: 'string',
     titre: 'École',
     icone: 'mdi:school',
-    couleur: '#E0A100',
+    degrade: ['#5BD778', '#1E9E45'],
     outils: {
       'string/statistics': ['compter', 'mots', 'caractères', 'rédaction'],
       'time/time-between-dates': ['durée', 'jours', 'âge', 'calendrier'],

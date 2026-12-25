@@ -28,7 +28,7 @@ export const EN_DUR: Record<string, Remplacements> = {
     code: [
       [
         "mb={1} fontSize={30} color={'primary'}",
-        'component="h2" mb={1} fontSize={{ xs: 20, md: 24 }} fontWeight={700}'
+        'component="h2" mb={1.25} fontSize={20} fontWeight={700}'
       ]
     ]
   },
@@ -157,42 +157,71 @@ export const EN_DUR: Record<string, Remplacements> = {
       ]
     ]
   },
+  'src/components/ToolInfo.tsx': {
+    code: [
+      [
+        "mb={2} fontSize={30} color={'primary'}",
+        'component="h2" mb={1} fontSize={20} fontWeight={700}'
+      ],
+      ['fontSize={20}>{description}', 'color="text.secondary">{description}']
+    ]
+  },
+  'src/components/examples/ToolExamples.tsx': {
+    code: [
+      [
+        "mb={2} fontSize={30} color={'primary'}",
+        'mb={1.5} fontSize={20} fontWeight={700}'
+      ],
+      [
+        "mb={2} fontSize={30} color={'secondary'}",
+        'mb={1.5} fontSize={20} color="text.secondary"'
+      ]
+    ]
+  },
+  'src/components/options/ToolOptions.tsx': {
+    code: [
+      ['        padding: 2,', '        padding: { xs: 2, md: 2.5 },'],
+      ['        <SettingsIcon />\n', ''],
+      ['fontSize={22}', 'component="h2" fontSize={20} fontWeight={700}']
+    ]
+  },
+  'src/components/options/ToolOptionGroups.tsx': {
+    code: [['fontSize={22}', 'fontSize={16} fontWeight={600}']]
+  },
+  'src/components/options/CheckboxWithDesc.tsx': {
+    code: [
+      ['Checkbox, FormControlLabel', 'FormControlLabel, Switch'],
+      ['<Checkbox\n', '<Switch\n'],
+      ['fontSize={12} mt={1}', 'fontSize={13} color="text.secondary" mt={0.5}']
+    ]
+  },
+  'src/components/options/TextFieldWithDesc.tsx': {
+    code: [['fontSize={12}', 'fontSize={13} color="text.secondary"']]
+  },
+  'src/components/options/SelectWithDesc.tsx': {
+    code: [['fontSize={12}', 'fontSize={13} color="text.secondary"']]
+  },
   'src/components/Loading.tsx': { code: [['>Loading<', '>Chargement<']] },
   'src/components/ScrollToTopButton.tsx': {
-    textes: { 'Scroll to top': 'Revenir en haut' }
-  },
-  'src/components/ToolHeader.tsx': {
-    textes: { 'All tools': 'Accueil' },
+    textes: { 'Scroll to top': 'Revenir en haut' },
+    // Au-dessus des onglets du téléphone
     code: [
-      ['<Box my={4}>', '<Box mt={{ xs: 2, md: 3 }} mb={3}>'],
       [
-        "<Typography mb={2} fontSize={30} color={'primary'}>",
-        '<Typography component="h1" fontSize={{ xs: 24, md: 32 }} fontWeight={700} lineHeight={1.25}>'
+        'bottom: 20,',
+        "bottom: { xs: 'calc(74px + env(safe-area-inset-bottom))', md: 24 },"
       ],
       [
-        '<Typography fontSize={20}>{description}</Typography>',
-        '<Typography fontSize={{ xs: 16, md: 18 }} color="text.secondary">{description}</Typography>'
-      ],
-      ['          <ToolLinks />\n', ''],
-      ['<Grid item xs={12} md={8}>', '<Grid item xs={12} md={9}>'],
-      [
-        '<Grid item xs={12} md={4}>',
-        "<Grid item md={3} sx={{ display: { xs: 'none', md: 'block' } }}>"
-      ],
-      ["fontSize={'250'}", 'fontSize={110}'],
-      [
-        'categoriesColors[\n                    Math.floor(Math.random() * categoriesColors.length)\n                  ]',
-        'CATEGORIES.find((c) => c.type === type)?.couleur'
-      ],
-      [
-        "import ToolBreadcrumb from './ToolBreadcrumb';",
-        "import ToolBreadcrumb from './ToolBreadcrumb';\nimport { CATEGORIES } from '../famille/config';"
-      ],
-      ['Use This Tool', "Utiliser l'outil"]
+        "width: '40px',\n        height: '40px'",
+        "width: '44px',\n        height: '44px'"
+      ]
     ]
   },
   'src/components/ToolLayout.tsx': {
     code: [
+      [
+        "import ToolHeader from './ToolHeader';",
+        "import ToolHeader from '../famille/EnTete';"
+      ],
       [
         "import AllTools from './allTools/AllTools';",
         "import AllTools from '../famille/AutresOutils';"
@@ -219,6 +248,7 @@ export const EN_DUR: Record<string, Remplacements> = {
       ],
       ['borderWidth: isDragging ? 2 : 1', 'borderWidth: preview ? 0 : 2'],
       ["borderStyle: isDragging ? 'dashed' : 'solid'", "borderStyle: 'dashed'"],
+      ['backgroundImage:', 'borderRadius: 2, backgroundImage:'],
       ['              padding: 5,\n', ''],
       [
         "            {isDragging ? (\n              <Typography\n                color={theme.palette.primary.main}\n                variant=\"h6\"\n                align=\"center\"\n              >\n                {t('baseFileInput.dropFileHere', { type })}\n              </Typography>\n            ) : (\n              <Typography\n                color={\n                  theme.palette.mode === 'dark'\n                    ? theme.palette.grey['300']\n                    : theme.palette.grey['600']\n                }\n              >\n                {t('baseFileInput.selectFileDescription', { type })}\n              </Typography>\n            )}",
@@ -295,6 +325,7 @@ export const EN_DUR: Record<string, Remplacements> = {
         '          height: globalInputHeight,\n          border: preview ? 0 : 1,',
         "          height: preview || loading ? globalInputHeight : { xs: 110, md: globalInputHeight },\n          border: preview ? 0 : 1,\n          borderColor: 'divider',"
       ],
+      ['backgroundImage:', 'borderRadius: 2, backgroundImage:'],
       ["          boxShadow: '5',", '          boxShadow: preview ? 1 : 0,'],
       [
         '          preview && (\n            <Box',

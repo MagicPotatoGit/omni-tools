@@ -2,7 +2,6 @@ import { useState } from 'react';
 import {
   Box,
   Container,
-  Grid,
   InputAdornment,
   TextField,
   Typography
@@ -12,10 +11,10 @@ import { Helmet } from 'react-helmet';
 import { useTranslation } from 'react-i18next';
 import { filterTools, tools } from '@tools/index';
 import type { DefinedTool, ToolCategory } from '@tools/defineTool';
-import { getBookmarkedToolPaths, toggleBookmarked } from '@utils/bookmark';
+import { getBookmarkedToolPaths } from '@utils/bookmark';
 import { validNamespaces } from '../i18n';
-import CarteOutil from './CarteOutil';
 import { CATEGORIES, NOM_SITE } from './config';
+import Grille from './Grille';
 
 /** Accueil, ou une seule catégorie si `categorie` est fournie */
 export default function Accueil({ categorie }: { categorie?: ToolCategory }) {
@@ -26,43 +25,20 @@ export default function Accueil({ categorie }: { categorie?: ToolCategory }) {
   const categories = CATEGORIES.filter(
     ({ type }) => !categorie || type === categorie
   );
-  const basculer = (adresse: string) => {
-    toggleBookmarked(adresse);
-    setFavoris(getBookmarkedToolPaths());
-  };
-
-  const grille = (outils: DefinedTool[]) => (
-    <Grid container spacing={1.5}>
-      {outils.map((outil) => (
-        <Grid item xs={12} sm={6} md={4} key={outil.path}>
-          <CarteOutil
-            outil={outil}
-            favori={favoris.includes(outil.path)}
-            onFavori={() => basculer(outil.path)}
-          />
-        </Grid>
-      ))}
-    </Grid>
-  );
-  const section = (
-    titre: string,
-    icone: string,
-    couleur: string,
-    outils: DefinedTool[]
-  ) => (
+  const section = (titre: string, outils: DefinedTool[]) => (
     <Box component="section" key={titre} mb={4}>
-      <Typography
-        component="h2"
-        variant="h5"
-        fontWeight={700}
-        sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}
-      >
-        <Box component="span" sx={{ color: couleur, display: 'flex' }}>
-          <Icon icon={icone} fontSize={28} />
-        </Box>
-        {titre}
-      </Typography>
-      {grille(outils)}
+      {!categorie && (
+        <Typography
+          component="h2"
+          fontSize={22}
+          fontWeight={700}
+          letterSpacing="-.01em"
+          mb={1.25}
+        >
+          {titre}
+        </Typography>
+      )}
+      <Grille outils={outils} onFavoris={setFavoris} />
     </Box>
   );
 
@@ -83,37 +59,65 @@ export default function Accueil({ categorie }: { categorie?: ToolCategory }) {
         </title>
       </Helmet>
       <Container maxWidth="lg" sx={{ py: { xs: 3, md: 5 } }}>
-        <Typography
-          component="h1"
-          textAlign="center"
-          fontWeight={700}
-          fontSize={{ xs: 24, md: 32 }}
-        >
-          Que voulez-vous faire ?
-        </Typography>
-        <Typography textAlign="center" color="text.secondary" mb={3}>
-          Vos fichiers restent sur votre appareil, ils ne sont pas envoyés.
-        </Typography>
-        <TextField
-          fullWidth
-          type="search"
-          value={recherche}
-          onChange={(e) => setRecherche(e.target.value)}
-          placeholder="Rechercher : photo, PDF, musique..."
-          inputProps={{ 'aria-label': 'Rechercher un outil' }}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <Icon icon="mdi:magnify" fontSize={24} />
-              </InputAdornment>
-            ),
-            sx: { borderRadius: 3, backgroundColor: 'background.paper' }
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: { xs: 'column', md: 'row' },
+            alignItems: { md: 'center' },
+            justifyContent: 'space-between',
+            gap: 2,
+            mb: { xs: 3, md: 4 }
           }}
-          sx={{ display: 'block', maxWidth: 640, mx: 'auto', mb: 4 }}
-        />
+        >
+          <Box>
+            <Typography
+              component="h1"
+              fontWeight={700}
+              fontSize={{ xs: 32, md: 40 }}
+              lineHeight={1.15}
+              letterSpacing="-.025em"
+            >
+              {categorie ? categories[0].titre : 'Que voulez-vous faire ?'}
+            </Typography>
+            <Typography
+              color="text.secondary"
+              mt={1}
+              sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}
+            >
+              <Box
+                component="span"
+                sx={{ color: 'success.main', display: 'flex' }}
+              >
+                <Icon icon="mdi:shield-lock" fontSize={20} />
+              </Box>
+              Vos fichiers restent sur votre appareil.
+            </Typography>
+          </Box>
+          <TextField
+            type="search"
+            value={recherche}
+            onChange={(e) => setRecherche(e.target.value)}
+            placeholder="Photo, PDF, musique..."
+            inputProps={{ 'aria-label': 'Rechercher un outil' }}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <Icon icon="mdi:magnify" fontSize={24} />
+                </InputAdornment>
+              ),
+              sx: {
+                height: 50,
+                borderRadius: '16px',
+                bgcolor: 'background.paper',
+                '& fieldset': { borderColor: 'transparent' }
+              }
+            }}
+            sx={{ width: { xs: '100%', md: 400 }, flexShrink: 0 }}
+          />
+        </Box>
         {trouves ? (
           trouves.length > 0 ? (
-            grille(trouves)
+            <Grille outils={trouves} onFavoris={setFavoris} />
           ) : (
             <Typography textAlign="center" role="status">
               Aucun outil trouvé. Essayez un autre mot.
@@ -123,12 +127,10 @@ export default function Accueil({ categorie }: { categorie?: ToolCategory }) {
           <>
             {!categorie &&
               outilsFavoris.length > 0 &&
-              section('Favoris', 'mdi:bookmark', 'primary.main', outilsFavoris)}
-            {categories.map(({ type, titre, icone, couleur }) =>
+              section('Favoris', outilsFavoris)}
+            {categories.map(({ type, titre }) =>
               section(
                 titre,
-                icone,
-                couleur,
                 visibles.filter((outil) => outil.type === type)
               )
             )}

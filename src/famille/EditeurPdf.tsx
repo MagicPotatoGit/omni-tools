@@ -136,7 +136,7 @@ export default function EditeurPdf() {
             alignItems: 'center',
             cursor: 'pointer',
             bgcolor: 'background.paper',
-            borderRadius: 3,
+            borderRadius: 2,
             border: '2px dashed',
             borderColor: isDragging ? 'primary.main' : 'divider'
           }}

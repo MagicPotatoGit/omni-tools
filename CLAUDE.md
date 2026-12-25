@@ -17,21 +17,23 @@ tag `v0.7.0`.
 
 ## Organisation de `src/famille/`
 
-| Fichier                                                     | Rôle                                                                      |
-| ----------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `config.ts`                                                 | Liste blanche, catégories, mots-clés de recherche                         |
-| `outils.ts`                                                 | Filtre les outils et change leur catégorie affichée                       |
-| `Barre`, `Accueil`, `Categorie`, `CarteOutil`, `PiedDePage` | Écrans                                                                    |
-| `textes/manquants.json`                                     | Traductions absentes chez l'auteur (la sienne l'emporte)                  |
-| `textes/corrections.json`                                   | Traductions maladroites, corrigées tant qu'elles n'ont pas changé         |
-| `textes/en-dur.ts`                                          | Textes anglais écrits dans le code, et petites corrections                |
-| `plugin.ts`, `remplacer.ts`                                 | Appliquent `en-dur.ts` à la compilation                                   |
-| `moteurs.ts`                                                | Récupère les moteurs lourds à la compilation, avec contrôle SHA-256       |
-| `icones.json`                                               | Icônes embarquées, à régénérer avec `node src/famille/generer-icones.mjs` |
-| `ZoneFichier`, `PiedEntree`, `PiedResultat`, `Bouton*.tsx`  | Choix de fichier, Coller, Copier, Partager, branchés par `en-dur.ts`      |
-| `convertir-video/`                                          | Outil à nous : `puce.ts` (WebCodecs, rapide), sinon `service.ts` (ffmpeg) |
-| `RecadrerVideo.tsx`                                         | Cadre à déplacer sur la vidéo, à la place des cases en pixels             |
-| `EditeurPdf.tsx`, `AutresOutils.tsx`, `Attente.tsx`         | Page de l’éditeur PDF, bas de page des outils, résultat vide              |
+| Fichier                                                                         | Rôle                                                                      |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `config.ts`                                                                     | Liste blanche, catégories, mots-clés de recherche                         |
+| `theme.ts`, `styles.ts`                                                         | Apparence : couleurs, police, boutons (remplace `muiConfig.ts`)           |
+| `dessins.ts`, `Tuile.tsx`                                                       | Icône de chaque outil, dans une tuile de la couleur de sa catégorie       |
+| `outils.ts`                                                                     | Filtre les outils et change leur catégorie affichée                       |
+| `Barre`, `Accueil`, `Categorie`, `Grille`, `CarteOutil`, `EnTete`, `PiedDePage` | Écrans                                                                    |
+| `textes/manquants.json`                                                         | Traductions absentes chez l'auteur (la sienne l'emporte)                  |
+| `textes/corrections.json`                                                       | Traductions maladroites, corrigées tant qu'elles n'ont pas changé         |
+| `textes/en-dur.ts`                                                              | Textes anglais écrits dans le code, et petites corrections                |
+| `plugin.ts`, `remplacer.ts`                                                     | Appliquent `en-dur.ts` à la compilation                                   |
+| `moteurs.ts`                                                                    | Récupère les moteurs lourds à la compilation, avec contrôle SHA-256       |
+| `icones.json`                                                                   | Icônes embarquées, à régénérer avec `node src/famille/generer-icones.mjs` |
+| `ZoneFichier`, `PiedEntree`, `PiedResultat`, `Bouton*.tsx`                      | Choix de fichier, Coller, Copier, Partager, branchés par `en-dur.ts`      |
+| `convertir-video/`                                                              | Outil à nous : `puce.ts` (WebCodecs, rapide), sinon `service.ts` (ffmpeg) |
+| `RecadrerVideo.tsx`                                                             | Cadre à déplacer sur la vidéo, à la place des cases en pixels             |
+| `EditeurPdf.tsx`, `AutresOutils.tsx`, `Attente.tsx`                             | Page de l’éditeur PDF, bas de page des outils, résultat vide              |
 
 Le plugin est inactif pendant les tests : ceux de l'auteur vérifient ses textes
 anglais. Si un texte à remplacer a disparu, la compilation et

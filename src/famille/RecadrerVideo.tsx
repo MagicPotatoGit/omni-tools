@@ -24,7 +24,7 @@ import { cropVideo } from '../pages/tools/video/crop-video/service';
 import { convertirPuce, type Cadre } from './convertir-video/puce';
 import { arreterCalculs, lireTemps } from './convertir-video/service';
 import { useEcranAllume } from './ecran';
-import { styleBouton, styleRangee } from './styles';
+import { styleBouton, styleChoix, styleRangee } from './styles';
 
 const FORMES: [string, number | undefined][] = [
   ['Libre', undefined],
@@ -229,21 +229,7 @@ export default function RecadrerVideo() {
         sx={{ flexWrap: 'wrap', gap: 1, mb: 2 }}
       >
         {FORMES.map(([nom]) => (
-          <ToggleButton
-            key={nom}
-            value={nom}
-            sx={{
-              ...styleBouton,
-              textTransform: 'none',
-              '&&': {
-                border: 1,
-                borderColor: 'divider',
-                borderRadius: 3,
-                m: 0
-              },
-              '&&.Mui-selected': { borderColor: 'primary.main' }
-            }}
-          >
+          <ToggleButton key={nom} value={nom} sx={styleChoix}>
             {nom}
           </ToggleButton>
         ))}

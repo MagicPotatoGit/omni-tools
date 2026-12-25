@@ -12,7 +12,7 @@ import ToolVideoInput from '@components/input/ToolVideoInput';
 import ToolFileResult from '@components/result/ToolFileResult';
 import { CustomSnackBarContext } from '../../contexts/CustomSnackBarContext';
 import { useEcranAllume } from '../ecran';
-import { styleBouton } from '../styles';
+import { styleBouton, styleChoix } from '../styles';
 import {
   arreterCalculs,
   convertirVideo,
@@ -210,21 +210,7 @@ export default function ConvertirVideo() {
         sx={{ flexWrap: 'wrap', gap: 1 }}
       >
         {options.map(([v, texte, , detail]) => (
-          <ToggleButton
-            key={v}
-            value={v}
-            sx={{
-              ...styleBouton,
-              textTransform: 'none',
-              '&&': {
-                border: 1,
-                borderColor: 'divider',
-                borderRadius: 3,
-                m: 0
-              },
-              '&&.Mui-selected': { borderColor: 'primary.main' }
-            }}
-          >
+          <ToggleButton key={v} value={v} sx={styleChoix}>
             <Box>
               {texte}
               {detail && (
@@ -295,10 +281,10 @@ export default function ConvertirVideo() {
       </Grid>
       <Grid item xs={12} sx={{ order: { xs: 2, md: 3 } }}>
         <Paper
-          variant="outlined"
+          elevation={0}
           sx={{
-            p: 2,
-            borderRadius: 3,
+            p: { xs: 2, md: 2.5 },
+            borderRadius: 2,
             display: 'flex',
             flexDirection: 'column',
             gap: 2.5

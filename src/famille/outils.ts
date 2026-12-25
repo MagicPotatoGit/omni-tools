@@ -1,5 +1,6 @@
 import type { DefinedTool, ToolCategory } from '@tools/defineTool';
 import { CATEGORIES } from './config';
+import { DESSINS } from './dessins';
 
 const parAdresse = new Map(
   CATEGORIES.flatMap(({ type, outils }) =>
@@ -23,5 +24,8 @@ export const garderOutilsFamille = (outils: DefinedTool[]): DefinedTool[] =>
     const outil = outils.find(({ path }) => path === adresse);
     if (!outil) return [];
     const { type, motsCles } = parAdresse.get(adresse)!;
-    return [{ ...outil, type, keywords: [...outil.keywords, ...motsCles] }];
+    const icon = DESSINS[adresse] ?? outil.icon;
+    return [
+      { ...outil, type, icon, keywords: [...outil.keywords, ...motsCles] }
+    ];
   });

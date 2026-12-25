@@ -1,5 +1,5 @@
 import type { FFFSType, FFmpeg } from '@ffmpeg/ffmpeg';
-import { runFFmpegTask } from 'lib/ffmpeg';
+import { resetFFmpeg, runFFmpegTask } from 'lib/ffmpeg';
 
 export type Format = 'mp4' | 'mov' | 'mkv' | 'webm';
 export type Poids = 'leger' | 'normal' | 'meilleur';
@@ -80,6 +80,20 @@ export function choisirOptions(
   ];
 }
 
+/**
+ * « Meilleure qualité » recalcule une image 4K à sa taille d'origine : plus d'un
+ * gigaoctet de mémoire, trop pour un téléphone. À n'estimer que sur demande.
+ */
+export function gourmand(description: string, poids: Poids, options: string[]) {
+  const cotes = description.match(/Stream #.*Video: .*?(\d{3,5})x(\d{3,5})/);
+  return (
+    poids === 'meilleur' &&
+    !options.includes('copy') &&
+    !!cotes &&
+    Math.min(+cotes[1], +cotes[2]) > 1080
+  );
+}
+
 type Atelier = {
   ffmpeg: FFmpeg;
   tempFile: (extension: string) => string;
@@ -135,7 +149,7 @@ function avecVideo<T>(
 
 const PISTES = ['-map', '0:v:0', '-map', '0:a:0?', '-map_metadata', '-1'];
 
-export function convertirVideo(
+function convertirUneFois(
   source: File,
   format: Format,
   poids: Poids,
@@ -170,6 +184,31 @@ export function convertirVideo(
       );
     }
   );
+}
+
+/**
+ * Un moteur neuf à chaque essai : il ne rend jamais la mémoire déjà prise, et
+ * reste inutilisable après en avoir manqué.
+ */
+export async function convertirVideo(
+  source: File,
+  format: Format,
+  poids: Poids,
+  onProgres: (pourcent: number) => void,
+  arrete: () => boolean
+): Promise<File> {
+  const depart = performance.now();
+  resetFFmpeg();
+  try {
+    return await convertirUneFois(source, format, poids, onProgres);
+  } catch (erreur) {
+    // Après un long calcul, recommencer ferait attendre pour rien
+    if (arrete() || performance.now() - depart > 30000) throw erreur;
+    console.warn('Conversion : second essai', erreur);
+    resetFFmpeg();
+    onProgres(0);
+    return convertirUneFois(source, format, poids, onProgres);
+  }
 }
 
 export interface Estimation {
@@ -266,14 +305,16 @@ export const ordreExtraits = (nombre: number) =>
 /**
  * Poids et durée prévus, en convertissant quelques secondes réparties dans la
  * vidéo. Une première prévision arrive au troisième extrait, puis s'affine.
- * Renvoie null si la durée de la vidéo est inconnue.
+ * Renvoie null si la durée de la vidéo est inconnue, et « demande » si le calcul
+ * est trop gourmand pour être fait d'office.
  */
-export function estimer(
+function estimerUneFois(
   source: File,
   format: Format,
   poids: Poids,
-  onApercu: (estimation: Estimation) => void = () => {}
-): Promise<Estimation | null> {
+  choisi: boolean,
+  onApercu: (estimation: Estimation) => void
+): Promise<Estimation | null | 'demande'> {
   return avecVideo(
     source,
     async ({ ffmpeg, tempFile, entree, description, lancer }) => {
@@ -287,6 +328,8 @@ export function estimer(
           max: source.size,
           secondes: 0
         };
+
+      if (!choisi && gourmand(description, poids, options)) return 'demande';
 
       const nombre = Math.min(8, Math.max(3, Math.round(duree / 5)));
       const longueur = Math.min(0.5, duree / (2 * nombre));
@@ -340,7 +383,7 @@ export function estimer(
           ...options,
           sortie
         ]);
-        if (code !== 0) return null;
+        if (code !== 0) throw new Error(`extrait illisible (${code})`);
         temps.push({ ms: performance.now() - depart, direct });
         const { length } = (await ffmpeg.readFile(sortie)) as Uint8Array;
         await ffmpeg.deleteFile(sortie);
@@ -351,4 +394,31 @@ export function estimer(
       return prevoir();
     }
   );
+}
+
+/** Estime, avec un second essai sur un moteur neuf en cas d'échec */
+export async function estimer(
+  source: File,
+  format: Format,
+  poids: Poids,
+  choisi: boolean,
+  onApercu: (estimation: Estimation) => void,
+  arrete: () => boolean
+): Promise<Estimation | null | 'demande'> {
+  let apercu: Estimation | null = null;
+  for (let essai = 0; essai < 2 && !arrete(); essai++) {
+    try {
+      return await estimerUneFois(source, format, poids, choisi, (e) => {
+        apercu = e;
+        onApercu(e);
+      });
+    } catch (erreur) {
+      if (arrete()) break;
+      console.warn('Estimation impossible', erreur);
+      resetFFmpeg();
+      // Une première prévision vaut mieux que rien
+      if (apercu) break;
+    }
+  }
+  return apercu;
 }

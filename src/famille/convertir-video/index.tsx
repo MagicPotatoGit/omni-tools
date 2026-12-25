@@ -71,6 +71,8 @@ export default function ConvertirVideo() {
   const [affinage, setAffinage] = useState<Poids | null>(null);
   /** Secondes avant la fin de la conversion, une fois le rythme connu */
   const [restant, setRestant] = useState<number | null>(null);
+  /** « Meilleure qualité » trop gourmande : estimée seulement si on la choisit */
+  const [surDemande, setSurDemande] = useState(false);
   const arreterEstimation = useRef(() => {});
   const essai = useRef(0);
   const enCours = progres !== null;
@@ -84,6 +86,26 @@ export default function ConvertirVideo() {
   actif.current = enCours;
   // Quitter la page arrête le calcul
   useEffect(() => () => void (actif.current && resetFFmpeg()), []);
+  // Un téléphone qui se met en veille interrompt la conversion
+  useEffect(() => {
+    if (!enCours) return;
+    let verrou: WakeLockSentinel | undefined;
+    let fini = false;
+    const garder = async () => {
+      if (document.visibilityState !== 'visible') return;
+      const v = await navigator.wakeLock?.request('screen').catch(() => {});
+      if (fini) v?.release();
+      else if (v) verrou = v;
+    };
+    garder();
+    document.addEventListener('visibilitychange', garder);
+    return () => {
+      fini = true;
+      document.removeEventListener('visibilitychange', garder);
+      verrou?.release();
+    };
+  }, [enCours]);
+  const demande = surDemande && poids === 'meilleur';
 
   // En arrière-plan : le réglage choisi d'abord, puis les autres
   useEffect(() => {
@@ -96,6 +118,7 @@ export default function ConvertirVideo() {
       if (calcul) resetFFmpeg();
     };
     arreterEstimation.current = arreterCalcul;
+    setAffinage(null);
     (async () => {
       // Laisse passer les changements rapides de réglage
       await new Promise((suite) => setTimeout(suite, 400));
@@ -111,18 +134,24 @@ export default function ConvertirVideo() {
           if (!arret) setEstimations((e) => ({ ...e, [p]: estimation }));
         };
         setAffinage(p);
-        const resultat = await estimer(source, format, p, noter).catch(
-          () => null
+        const resultat = await estimer(
+          source,
+          format,
+          p,
+          p === poids,
+          noter,
+          () => arret
         );
         calcul = false;
-        noter(resultat);
+        if (resultat !== 'demande') noter(resultat);
+        else if (!arret) setSurDemande(true);
         if (!arret) setAffinage(null);
       }
     })();
     return arreterCalcul;
     // Changer de poids ne relance rien : les trois sont déjà prévus
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [source, format, enCours, resultat]);
+  }, [source, format, enCours, resultat, demande]);
 
   const changer = (action: () => void) => {
     if (enCours) arreter();
@@ -137,14 +166,22 @@ export default function ConvertirVideo() {
     setResultat(null);
     setProgres(0);
     setRestant(null);
-    const depart = performance.now();
+    let depart = performance.now();
     try {
-      const fichier = await convertirVideo(source, format, poids, (p) => {
+      const suivre = (p: number) => {
         if (numero !== essai.current) return;
+        if (p === 0) depart = performance.now();
         setProgres(p);
         const ecoule = (performance.now() - depart) / 1000;
-        if (p >= 3 && ecoule > 4) setRestant((ecoule * (100 - p)) / p);
-      });
+        setRestant(p >= 3 && ecoule > 4 ? (ecoule * (100 - p)) / p : null);
+      };
+      const fichier = await convertirVideo(
+        source,
+        format,
+        poids,
+        suivre,
+        () => numero !== essai.current
+      );
       if (numero === essai.current) setResultat(fichier);
     } catch (erreur) {
       if (numero !== essai.current) return;
@@ -152,7 +189,7 @@ export default function ConvertirVideo() {
       // Après un manque de mémoire, le moteur n'est plus utilisable
       resetFFmpeg();
       showSnackBar(
-        "Cette vidéo n'a pas pu être convertie. Elle est peut-être trop lourde pour le navigateur : essayez « Léger », ou un ordinateur.",
+        "Cette vidéo n'a pas pu être convertie. Fermez les autres onglets et essayez « Léger », ou un ordinateur.",
         'error'
       );
     } finally {
@@ -233,6 +270,7 @@ export default function ConvertirVideo() {
             changer(() => {
               setSource(fichier);
               setEstimations({});
+              setSurDemande(false);
             })
           }
           accept={ACCEPTE}
@@ -275,6 +313,7 @@ export default function ConvertirVideo() {
           {choix('Format', format, FORMATS, (f) => {
             setFormat(f);
             setEstimations({});
+            setSurDemande(false);
           })}
           {choix(
             'Poids',
@@ -285,7 +324,9 @@ export default function ConvertirVideo() {
                 ? `${poidsPrevu(e)}\n${lireTemps(e.secondes)}`
                 : e === null
                   ? 'inconnu'
-                  : 'calcul...';
+                  : p === 'meilleur' && surDemande && !demande
+                    ? 'très long'
+                    : 'calcul...';
               return [p, texte, aide, source && !enCours ? detail : undefined];
             }),
             setPoids

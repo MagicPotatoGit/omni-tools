@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   choisirOptions,
+  gourmand,
   lireDuree,
   lireImages,
   lireInstant,
@@ -9,7 +10,7 @@ import {
   prevoirPoids
 } from './service';
 
-vi.mock('lib/ffmpeg', () => ({ runFFmpegTask: vi.fn() }));
+vi.mock('lib/ffmpeg', () => ({ resetFFmpeg: vi.fn(), runFFmpegTask: vi.fn() }));
 
 const H264 =
   'Stream #0:0: Video: h264 (High), yuv420p(progressive), 1920x1080, 30 fps';
@@ -34,6 +35,17 @@ describe('choisirOptions', () => {
   it('traite vite le HDR des téléphones, avec soin en meilleure qualité', () => {
     expect(choisirOptions(HLG, 'mp4', 'normal')[1]).toMatch(/^fps=30.*eq=/);
     expect(choisirOptions(HLG, 'mp4', 'meilleur')[1]).toContain('tonemap');
+  });
+  it('repère les calculs trop gourmands pour un téléphone', () => {
+    const uhd = HLG.replace('1080x1920', '3840x2160');
+    const juger = (description: string, poids: 'normal' | 'meilleur') =>
+      gourmand(description, poids, choisirOptions(description, 'mp4', poids));
+    expect(juger(uhd, 'meilleur')).toBe(true);
+    expect(juger(uhd, 'normal')).toBe(false);
+    expect(juger(HLG, 'meilleur')).toBe(false);
+    expect(juger(H264.replace('1920x1080', '3840x2160'), 'meilleur')).toBe(
+      false
+    );
   });
   it('refuse un fichier sans vidéo', () => {
     expect(() => choisirOptions(AAC, 'mp4', 'normal')).toThrow();

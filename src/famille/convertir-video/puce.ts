@@ -153,9 +153,11 @@ async function preparer(
       const { bitrate, ...taille } = vise;
       // Le HDR passe par une surface ordinaire : le navigateur adapte les
       // couleurs pour qu'elles soient justes sur tous les écrans
-      const toile = hdr
-        ? new OffscreenCanvas(taille.width, taille.height)
-        : null;
+      // Recadrage : l'image entière est dessinée décalée, ce qui dépasse est
+      // perdu. Demander au navigateur de découper l'image de la vidéo donne, sur
+      // certains (iPhone), l'image entière écrasée dans le cadre.
+      const toile =
+        hdr || cadre ? new OffscreenCanvas(taille.width, taille.height) : null;
       const dessin = toile?.getContext('2d', { alpha: false });
       const conversion = await M.Conversion.init({
         input,
@@ -167,8 +169,12 @@ async function preparer(
         video: copie
           ? {}
           : {
-              ...taille,
-              crop: cadre,
+              ...(cadre
+                ? {
+                    processedWidth: taille.width,
+                    processedHeight: taille.height
+                  }
+                : taille),
               fit: 'fill',
               codec: 'avc',
               quality: new M.Quality({ bitrate }),
@@ -177,7 +183,17 @@ async function preparer(
               ...(toile &&
                 dessin && {
                   process: (image) => {
-                    image.draw(dessin, 0, 0, toile.width, toile.height);
+                    const x = cadre ? toile.width / cadre.width : 1;
+                    const y = cadre ? toile.height / cadre.height : 1;
+                    if (cadre)
+                      image.draw(
+                        dessin,
+                        -cadre.left * x,
+                        -cadre.top * y,
+                        largeur * x,
+                        hauteur * y
+                      );
+                    else image.draw(dessin, 0, 0, toile.width, toile.height);
                     return toile;
                   }
                 })

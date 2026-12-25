@@ -3,6 +3,7 @@ import { Box } from '@mui/material';
 import ToolImageInput from '@components/input/ToolImageInput';
 import ToolContent from '@components/ToolContent';
 import { ToolComponentProps } from '@tools/defineTool';
+import { editeurImage } from '../../../../../famille/editeurs';
 
 // Import the image editor with proper typing
 import FilerobotImageEditor, {
@@ -90,6 +91,7 @@ export default function ImageEditor({ title }: ToolComponentProps) {
           imageUrl && (
             <Box style={{ width: '100%', height: '70vh' }}>
               <FilerobotImageEditor
+                {...editeurImage}
                 source={imageUrl}
                 onSave={handleSave}
                 onClose={onCloseEditor}

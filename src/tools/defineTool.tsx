@@ -3,6 +3,7 @@ import React, { JSXElementConstructor, LazyExoticComponent } from 'react';
 import { IconifyIcon } from '@iconify/react';
 import { FullI18nKey, validNamespaces } from '../i18n';
 import { useTranslation } from 'react-i18next';
+import { categorieAffichee } from '../famille/outils';
 
 export type UserType = 'generalUsers' | 'developers';
 
@@ -73,7 +74,7 @@ export const defineTool = (
       return (
         <ToolLayout
           icon={icon}
-          type={basePath}
+          type={categorieAffichee(`${basePath}/${path}`, basePath)}
           i18n={i18n}
           fullPath={`${basePath}/${path}`}
         >

@@ -1,6 +1,6 @@
 {
-  "name": "OmniTools",
-  "short_name": "OmniTools",
+  "name": "Les Outils de la Famille",
+  "short_name": "Outils famille",
   "icons": [
     {
       "src": "/web-app-manifest-192x192.png",

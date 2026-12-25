@@ -1,8 +1,7 @@
 import { FFmpeg } from '@ffmpeg/ffmpeg';
 import { toBlobURL } from '@ffmpeg/util';
-
-const CORE_VERSION = '0.12.6';
-const BASE_URL = `https://unpkg.com/@ffmpeg/core@${CORE_VERSION}/dist/esm`;
+import coreURL from '@ffmpeg/core?url';
+import wasmURL from '@ffmpeg/core/wasm?url';
 
 let ffmpegInstance: FFmpeg | null = null;
 let loadingPromise: Promise<FFmpeg> | null = null;
@@ -22,14 +21,8 @@ async function getFFmpeg(): Promise<FFmpeg> {
       const ffmpeg = new FFmpeg();
 
       await ffmpeg.load({
-        coreURL: await toBlobURL(
-          `${BASE_URL}/ffmpeg-core.js`,
-          'text/javascript'
-        ),
-        wasmURL: await toBlobURL(
-          `${BASE_URL}/ffmpeg-core.wasm`,
-          'application/wasm'
-        )
+        coreURL: await toBlobURL(coreURL, 'text/javascript'),
+        wasmURL: await toBlobURL(wasmURL, 'application/wasm')
       });
 
       ffmpegInstance = ffmpeg;

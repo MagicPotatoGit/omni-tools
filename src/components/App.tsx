@@ -1,6 +1,6 @@
 import { BrowserRouter, useRoutes } from 'react-router-dom';
 import routesConfig from '../config/routesConfig';
-import Navbar from './Navbar';
+import Navbar from '../famille/Barre';
 import { Suspense, useState, useEffect } from 'react';
 import Loading from './Loading';
 import { CssBaseline, Theme, ThemeProvider } from '@mui/material';
@@ -12,6 +12,8 @@ import { darkTheme, lightTheme } from '../config/muiConfig';
 import ScrollToTopButton from './ScrollToTopButton';
 import { I18nextProvider } from 'react-i18next';
 import i18n from '../i18n';
+import '../famille/icones';
+import PiedDePage from '../famille/PiedDePage';
 import { UserTypeFilterProvider } from 'providers/UserTypeFilterProvider';
 
 export type Mode = 'dark' | 'light' | 'system';
@@ -70,6 +72,7 @@ function App() {
                 <Suspense fallback={<Loading />}>
                   <AppRoutes />
                 </Suspense>
+                <PiedDePage />
               </BrowserRouter>
             </UserTypeFilterProvider>
           </CustomSnackBarProvider>

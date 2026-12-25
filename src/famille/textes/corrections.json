@@ -1,0 +1,666 @@
+{
+  "translation:categories.image-generic.title": {
+    "avant": "Outils d'image",
+    "apres": "Images"
+  },
+  "translation:categories.pdf.title": {
+    "avant": "Outils PDF",
+    "apres": "PDF"
+  },
+  "translation:categories.video.title": {
+    "avant": "Outils vidéo",
+    "apres": "Vidéo"
+  },
+  "translation:categories.audio.title": {
+    "avant": "Outils audio",
+    "apres": "Audio"
+  },
+  "translation:categories.string.title": {
+    "avant": "Outils de texte",
+    "apres": "École"
+  },
+  "translation:toolLayout.allToolsTitle": {
+    "avant": "Tous les {{type}}",
+    "apres": "Autres outils : {{type}}"
+  },
+  "translation:toolExamples.title": {
+    "avant": "{{title}} Exemples",
+    "apres": "Exemples"
+  },
+  "translation:toolOptions.title": {
+    "avant": "Options d'outils",
+    "apres": "Options"
+  },
+  "translation:baseFileInput.dropFileHere": {
+    "avant": "Déposez votre {{type}} ici",
+    "apres": "Déposez votre fichier ici"
+  },
+  "translation:baseFileInput.selectFileDescription": {
+    "avant": "Cliquez ici pour sélectionner un {{type}} depuis votre appareil, appuyez sur Ctrl+V pour utiliser un {{type}} depuis votre presse-papiers ou faites glisser et déposez un fichier depuis le bureau",
+    "apres": "Cliquez ici pour choisir un fichier, ou glissez-le dans ce cadre"
+  },
+  "translation:inputFooter.clear": {
+    "avant": "Supprimer les fichiers",
+    "apres": "Effacer"
+  },
+  "translation:inputFooter.importFromFile": {
+    "avant": "Importer à partir d'un fichier",
+    "apres": "Choisir un fichier"
+  },
+  "string:statistic.toolInfo.title": {
+    "avant": "Qu'est-ce qu'un {{title}}?",
+    "apres": "À quoi sert cet outil ?"
+  },
+  "string:statistic.wordDelimitersDescription": {
+    "avant": "Saisissez une expression régulière personnalisée pour compter les mots ou laissez-la vide par défaut.",
+    "apres": "Caractères qui séparent les mots. Laissez vide pour le réglage habituel."
+  },
+  "string:statistic.sentenceDelimitersDescription": {
+    "avant": "Saisissez les caractères personnalisés utilisés pour délimiter les phrases dans votre langue (séparés par une virgule) ou laissez-le vide par défaut.",
+    "apres": "Caractères qui terminent une phrase, séparés par des virgules. Laissez vide pour le réglage habituel."
+  },
+  "string:statistic.title": {
+    "avant": "Statistiques textuelles",
+    "apres": "Statistiques d'un texte"
+  },
+  "string:statistic.shortDescription": {
+    "avant": "Obtenez des statistiques sur votre texte",
+    "apres": "Compter les mots, phrases et caractères d'un texte"
+  },
+  "video:changeSpeed.inputTitle": {
+    "avant": "Entrée vidéo",
+    "apres": "Vidéo de départ"
+  },
+  "video:changeSpeed.resultTitle": {
+    "avant": "Vidéo éditée",
+    "apres": "Vidéo obtenue"
+  },
+  "video:changeSpeed.toolInfo.title": {
+    "avant": "Qu'est-ce qu'un {{title}}?",
+    "apres": "À quoi sert cet outil ?"
+  },
+  "video:compress.default": {
+    "avant": "Défaut",
+    "apres": "Normale"
+  },
+  "video:compress.worst": {
+    "avant": "Pire",
+    "apres": "Minimale"
+  },
+  "video:compress.inputTitle": {
+    "avant": "Entrée vidéo",
+    "apres": "Vidéo de départ"
+  },
+  "video:compress.shortDescription": {
+    "avant": "Compresser des vidéos en les mettant à l'échelle vers différentes résolutions",
+    "apres": "Réduire le poids d'une vidéo"
+  },
+  "video:compress.title": {
+    "avant": "Compresser la vidéo",
+    "apres": "Compresser une vidéo"
+  },
+  "video:cropVideo.cropCoordinates": {
+    "avant": "Coordonnées de culture",
+    "apres": "Zone à garder"
+  },
+  "video:cropVideo.inputTitle": {
+    "avant": "Entrée vidéo",
+    "apres": "Vidéo de départ"
+  },
+  "video:cropVideo.title": {
+    "avant": "Recadrer la vidéo",
+    "apres": "Recadrer une vidéo"
+  },
+  "video:cropVideo.xCoordinate": {
+    "avant": "X (gauche)",
+    "apres": "X (depuis la gauche)"
+  },
+  "video:cropVideo.yCoordinate": {
+    "avant": "Y (en haut)",
+    "apres": "Y (depuis le haut)"
+  },
+  "video:mergeVideo.longDescription": {
+    "avant": "Cet outil vous permet de fusionner ou d'ajouter plusieurs fichiers vidéo en une seule vidéo continue. Téléchargez simplement vos fichiers vidéo, organisez-les dans l'ordre souhaité et fusionnez-les en un seul fichier pour un partage ou un montage simplifiés.",
+    "apres": "Cet outil réunit plusieurs vidéos en une seule. Choisissez vos vidéos, rangez-les dans l'ordre souhaité, puis récupérez le résultat."
+  },
+  "video:mergeVideo.shortDescription": {
+    "avant": "Ajoutez et fusionnez facilement des vidéos.",
+    "apres": "Réunir plusieurs vidéos en une seule"
+  },
+  "video:rotate.inputTitle": {
+    "avant": "Entrée vidéo",
+    "apres": "Vidéo de départ"
+  },
+  "video:rotate.resultTitle": {
+    "avant": "Vidéo tournée",
+    "apres": "Vidéo pivotée"
+  },
+  "video:rotate.shortDescription": {
+    "avant": "Faire pivoter la vidéo selon les degrés spécifiés",
+    "apres": "Pivoter une vidéo filmée dans le mauvais sens"
+  },
+  "video:rotate.title": {
+    "avant": "Faire pivoter la vidéo",
+    "apres": "Faire pivoter une vidéo"
+  },
+  "video:trim.description": {
+    "avant": "Découpez vos fichiers vidéo en spécifiant les heures de début et de fin. Supprimez les sections indésirables au début ou à la fin de vos vidéos.",
+    "apres": "Gardez seulement un passage de la vidéo en indiquant le début et la fin."
+  },
+  "video:trim.endTime": {
+    "avant": "Fin des temps",
+    "apres": "Fin"
+  },
+  "video:trim.startTime": {
+    "avant": "Heure de début",
+    "apres": "Début"
+  },
+  "video:trim.timestamps": {
+    "avant": "Horodatages",
+    "apres": "Passage à garder"
+  },
+  "video:trim.inputTitle": {
+    "avant": "Entrée vidéo",
+    "apres": "Vidéo de départ"
+  },
+  "video:trim.shortDescription": {
+    "avant": "Coupez la vidéo en supprimant les sections indésirables",
+    "apres": "Garder un passage d'une vidéo"
+  },
+  "video:trim.title": {
+    "avant": "Découper la vidéo",
+    "apres": "Découper une vidéo"
+  },
+  "time:timeBetweenDates.description": {
+    "avant": "Calculez le décalage horaire entre deux dates. Obtenez la durée exacte en jours, heures, minutes et secondes.",
+    "apres": "Calculez la durée exacte entre deux dates, en années, mois, jours, heures et minutes."
+  },
+  "time:timeBetweenDates.endTime": {
+    "avant": "Fin des temps",
+    "apres": "Heure de fin"
+  },
+  "time:timeBetweenDates.startTimezone": {
+    "avant": "Fuseau horaire de départ",
+    "apres": "Fuseau horaire de début"
+  },
+  "time:timeBetweenDates.title": {
+    "avant": "Temps entre les dates",
+    "apres": "Durée entre deux dates"
+  },
+  "time:timeBetweenDates.toolInfo.title": {
+    "avant": "Calculateur de temps entre les dates",
+    "apres": "À quoi sert cet outil ?"
+  },
+  "time:timeBetweenDates.toolInfo.description": {
+    "avant": "Calculez le décalage horaire exact entre deux dates et heures, avec la prise en charge de différents fuseaux horaires. Cet outil fournit une analyse détaillée du décalage horaire en différentes unités (années, mois, jours, heures, minutes et secondes).",
+    "apres": "Calculez la durée exacte entre deux dates et heures, même dans des fuseaux horaires différents. Le résultat est détaillé en années, mois, jours, heures et minutes."
+  },
+  "pdf:compressPdf.compressingPdf": {
+    "avant": "Compression des PDF...",
+    "apres": "Compression du PDF..."
+  },
+  "pdf:compressPdf.description": {
+    "avant": "Réduire la taille des fichiers PDF tout en maintenant la qualité grâce à Ghostscript",
+    "apres": "Réduisez la taille d'un PDF en gardant une bonne qualité."
+  },
+  "pdf:compressPdf.inputTitle": {
+    "avant": "Entrée PDF",
+    "apres": "PDF de départ"
+  },
+  "pdf:compressPdf.mediumCompressionDescription": {
+    "avant": "Équilibre entre la taille et la qualité des fichiers",
+    "apres": "Équilibre entre la taille du fichier et la qualité"
+  },
+  "pdf:compressPdf.shortDescription": {
+    "avant": "Compresser des fichiers PDF en toute sécurité dans votre navigateur",
+    "apres": "Réduire la taille d'un PDF"
+  },
+  "pdf:compressPdf.title": {
+    "avant": "Compresser le PDF",
+    "apres": "Compresser un PDF"
+  },
+  "pdf:convertToPdf.description": {
+    "avant": "Convertir divers formats d'image (PNG, GIF, JPG, TIF, PSD, SVG, WEBP, HEIC, RAW) en PDF, avec des options pour redimensionner l'image et choisir l'orientation de la page.",
+    "apres": "Transformez vos images (JPG, PNG, HEIC, WEBP, GIF...) en PDF, avec le choix du format et de l'orientation de la page."
+  },
+  "pdf:convertToPdf.shortDescription": {
+    "avant": "Convertir des images en PDF avec contrôle de taille et d'orientation",
+    "apres": "Transformer des photos ou des images en PDF"
+  },
+  "pdf:convertToPdf.title": {
+    "avant": "Images vers PDF",
+    "apres": "Images en PDF"
+  },
+  "pdf:editor.description": {
+    "avant": "Éditeur PDF avancé avec fonctions d'annotation, de remplissage de formulaires, de surlignage et d'export. Modifiez vos PDF directement dans le navigateur avec des outils de qualité professionnelle, notamment l'insertion de texte, le dessin, le surlignage, la signature et le remplissage de formulaires.",
+    "apres": "Modifiez un PDF directement dans le navigateur : ajoutez du texte, dessinez, surlignez, signez ou remplissez un formulaire."
+  },
+  "pdf:editor.shortDescription": {
+    "avant": "Modifier les PDF avec des outils avancés d'annotation, de signature et d'édition",
+    "apres": "Annoter, signer ou remplir un PDF"
+  },
+  "pdf:editor.title": {
+    "avant": "Editeur de PDF",
+    "apres": "Éditeur de PDF"
+  },
+  "pdf:merge.inputTitle": {
+    "avant": "Entrée PDF",
+    "apres": "PDF de départ"
+  },
+  "pdf:merge.loadingText": {
+    "avant": "Extraire les pages",
+    "apres": "Fusion des PDF"
+  },
+  "pdf:merge.resultTitle": {
+    "avant": "Sortie du PDF fusionné",
+    "apres": "PDF fusionné"
+  },
+  "pdf:merge.toolInfo.description": {
+    "avant": "Cet outil vous permet de fusionner plusieurs fichiers PDF en un seul document. Pour utiliser cet outil, il vous suffit de télécharger les fichiers PDF que vous souhaitez fusionner. L'outil combinera ensuite toutes les pages des fichiers d'entrée en un seul document PDF.",
+    "apres": "Cet outil réunit plusieurs PDF en un seul document. Choisissez vos fichiers, rangez-les dans l'ordre souhaité : toutes les pages sont assemblées à la suite."
+  },
+  "pdf:merge.toolInfo.title": {
+    "avant": "Comment utiliser l’outil de fusion de PDF ?",
+    "apres": "À quoi sert cet outil ?"
+  },
+  "pdf:mergePdf.description": {
+    "avant": "Comment utiliser l'outil Fusionner PDF ?",
+    "apres": "Réunissez plusieurs PDF en un seul document."
+  },
+  "pdf:mergePdf.shortDescription": {
+    "avant": "Fusionner plusieurs fichiers PDF en un seul document",
+    "apres": "Réunir plusieurs PDF en un seul document"
+  },
+  "pdf:pdfToPng.description": {
+    "avant": "Transformez les documents PDF en panneaux PNG.",
+    "apres": "Transformez chaque page d'un PDF en image PNG."
+  },
+  "pdf:pdfToPng.shortDescription": {
+    "avant": "Convertir des PDF en images PNG",
+    "apres": "Transformer les pages d'un PDF en images"
+  },
+  "pdf:pdfToPng.title": {
+    "avant": "PDF en PNG",
+    "apres": "PDF en images PNG"
+  },
+  "pdf:protectPdf.description": {
+    "avant": "Ajoutez une protection par mot de passe à vos fichiers PDF en toute sécurité dans votre navigateur",
+    "apres": "Ajoutez un mot de passe à un PDF, directement dans votre navigateur."
+  },
+  "pdf:protectPdf.shortDescription": {
+    "avant": "Protégez les fichiers PDF en toute sécurité avec un mot de passe",
+    "apres": "Ajouter un mot de passe à un PDF"
+  },
+  "pdf:protectPdf.title": {
+    "avant": "Protéger le PDF",
+    "apres": "Protéger un PDF"
+  },
+  "pdf:rotatePdf.allPagesWillBeRotated": {
+    "avant": "Les {{count}} pages seront tournées",
+    "apres": "Toutes les pages ({{count}}) seront pivotées"
+  },
+  "pdf:rotatePdf.inputTitle": {
+    "avant": "Entrée PDF",
+    "apres": "PDF de départ"
+  },
+  "pdf:rotatePdf.pageRangesPlaceholder": {
+    "avant": "par exemple, 1,5-8",
+    "apres": "par exemple 1,5-8"
+  },
+  "pdf:rotatePdf.pagesWillBeRotated": {
+    "avant": "{{count}} page{{plural}} sera tourné",
+    "apres": "Nombre de pages à pivoter : {{count}}"
+  },
+  "pdf:rotatePdf.pdfPageCount": {
+    "avant": "PDF a {{count}} page{{plural}}",
+    "apres": "Nombre de pages du PDF : {{count}}"
+  },
+  "pdf:rotatePdf.shortDescription": {
+    "avant": "Faire pivoter les pages d'un document PDF",
+    "apres": "Remettre à l'endroit les pages d'un PDF"
+  },
+  "pdf:rotatePdf.title": {
+    "avant": "Faire pivoter le PDF",
+    "apres": "Faire pivoter un PDF"
+  },
+  "pdf:rotatePdf.toolInfo.title": {
+    "avant": "Comment utiliser l'outil de rotation PDF",
+    "apres": "À quoi sert cet outil ?"
+  },
+  "pdf:splitPdf.extractingPages": {
+    "avant": "Extraire les pages",
+    "apres": "Extraction des pages"
+  },
+  "pdf:splitPdf.inputTitle": {
+    "avant": "Entrée PDF",
+    "apres": "PDF de départ"
+  },
+  "pdf:splitPdf.pageExtractionPreview": {
+    "avant": "{{count}} page{{plural}} sera(ont) extrait(s)",
+    "apres": "Nombre de pages à extraire : {{count}}"
+  },
+  "pdf:splitPdf.pageRangesPlaceholder": {
+    "avant": "par exemple, 1,5-8",
+    "apres": "par exemple 1,5-8"
+  },
+  "pdf:splitPdf.pageSelection": {
+    "avant": "Sélection de page",
+    "apres": "Pages à garder"
+  },
+  "pdf:splitPdf.pdfPageCount": {
+    "avant": "PDF a {{count}} page{{plural}}",
+    "apres": "Nombre de pages du PDF : {{count}}"
+  },
+  "pdf:splitPdf.shortDescription": {
+    "avant": "Extraire des pages spécifiques d'un fichier PDF",
+    "apres": "Garder seulement certaines pages d'un PDF"
+  },
+  "pdf:splitPdf.title": {
+    "avant": "Diviser le PDF",
+    "apres": "Découper un PDF"
+  },
+  "pdf:splitPdf.toolInfo.title": {
+    "avant": "Diviser le PDF",
+    "apres": "À quoi sert cet outil ?"
+  },
+  "audio:changeSpeed.description": {
+    "avant": "Modifier la vitesse de lecture des fichiers audio. Accélérer ou ralentir le son tout en conservant la hauteur.",
+    "apres": "Accélérez ou ralentissez un fichier audio sans changer la hauteur du son."
+  },
+  "audio:changeSpeed.inputTitle": {
+    "avant": "Entrée audio",
+    "apres": "Audio de départ"
+  },
+  "audio:changeSpeed.newAudioSpeed": {
+    "avant": "Nouvelle vitesse audio",
+    "apres": "Nouvelle vitesse"
+  },
+  "audio:changeSpeed.resultTitle": {
+    "avant": "Audio édité",
+    "apres": "Audio obtenu"
+  },
+  "audio:changeSpeed.shortDescription": {
+    "avant": "Modifier la vitesse des fichiers audio",
+    "apres": "Accélérer ou ralentir un fichier audio"
+  },
+  "audio:changeSpeed.speedDescription": {
+    "avant": "Multiplicateur par défaut : 2 signifie 2x plus rapide",
+    "apres": "Multiplicateur : 2 signifie deux fois plus rapide"
+  },
+  "audio:changeSpeed.title": {
+    "avant": "Changer la vitesse audio",
+    "apres": "Changer la vitesse d'un audio"
+  },
+  "audio:extractAudio.inputTitle": {
+    "avant": "Entrée vidéo",
+    "apres": "Vidéo de départ"
+  },
+  "audio:extractAudio.shortDescription": {
+    "avant": "Extrayez l'audio des fichiers vidéo (MP4, MOV, etc.) vers AAC, MP3 ou WAV.",
+    "apres": "Récupérer le son d'une vidéo (MP4, MOV...) en MP3, AAC ou WAV"
+  },
+  "audio:extractAudio.toolInfo.title": {
+    "avant": "Qu'est-ce que {{title}}?",
+    "apres": "À quoi sert cet outil ?"
+  },
+  "audio:mergeAudio.description": {
+    "avant": "Combinez plusieurs fichiers audio en un seul fichier audio en les concaténant en séquence.",
+    "apres": "Réunissez plusieurs fichiers audio en un seul, l'un à la suite de l'autre."
+  },
+  "audio:mergeAudio.inputTitle": {
+    "avant": "Fichiers audio d'entrée",
+    "apres": "Fichiers audio de départ"
+  },
+  "audio:mergeAudio.shortDescription": {
+    "avant": "Fusionnez plusieurs fichiers audio en un seul (MP3, AAC, WAV).",
+    "apres": "Réunir plusieurs fichiers audio en un seul"
+  },
+  "audio:mergeAudio.title": {
+    "avant": "Fusionner l'audio",
+    "apres": "Fusionner des fichiers audio"
+  },
+  "audio:mergeAudio.toolInfo.title": {
+    "avant": "Qu'est-ce que {{title}}?",
+    "apres": "À quoi sert cet outil ?"
+  },
+  "audio:trim.description": {
+    "avant": "Coupez et rognez des fichiers audio pour extraire des segments spécifiques en spécifiant les heures de début et de fin.",
+    "apres": "Gardez seulement un passage d'un fichier audio en indiquant le début et la fin."
+  },
+  "audio:trim.endTime": {
+    "avant": "Fin des temps",
+    "apres": "Fin"
+  },
+  "audio:trim.endTimeDescription": {
+    "avant": "Heure de fin au format HH:MM:SS (par exemple, 00:01:30)",
+    "apres": "Fin au format HH:MM:SS (par exemple 00:01:30)"
+  },
+  "audio:trim.inputTitle": {
+    "avant": "Entrée audio",
+    "apres": "Audio de départ"
+  },
+  "audio:trim.resultTitle": {
+    "avant": "Audio coupé",
+    "apres": "Audio découpé"
+  },
+  "audio:trim.shortDescription": {
+    "avant": "Découpez des fichiers audio pour extraire des segments de temps spécifiques (MP3, AAC, WAV).",
+    "apres": "Garder un passage d'un fichier audio"
+  },
+  "audio:trim.startTime": {
+    "avant": "Heure de début",
+    "apres": "Début"
+  },
+  "audio:trim.startTimeDescription": {
+    "avant": "Heure de début au format HH:MM:SS (par exemple, 00:00:30)",
+    "apres": "Début au format HH:MM:SS (par exemple 00:00:30)"
+  },
+  "audio:trim.timeSettings": {
+    "avant": "Paramètres de l'heure",
+    "apres": "Passage à garder"
+  },
+  "audio:trim.title": {
+    "avant": "Couper le son",
+    "apres": "Découper un audio"
+  },
+  "audio:trim.toolInfo.title": {
+    "avant": "Qu'est-ce que {{title}}?",
+    "apres": "À quoi sert cet outil ?"
+  },
+  "converters:audioConverter.description": {
+    "avant": "Convertissez des fichiers audio entre différents formats.",
+    "apres": "Convertissez un fichier audio d'un format à un autre."
+  },
+  "converters:audioConverter.inputTitle": {
+    "avant": "Entrée Audio",
+    "apres": "Audio de départ"
+  },
+  "converters:audioConverter.longDescription": {
+    "avant": "Cet outil vous permet de convertir des fichiers audio d'un format à un autre, en support une large gamme de formats audio pour une conversion transparente.",
+    "apres": "Cet outil convertit un fichier audio d'un format à un autre. Les formats audio courants sont acceptés."
+  },
+  "converters:audioConverter.outputFormat": {
+    "avant": "Format de Sortie",
+    "apres": "Format de sortie"
+  },
+  "converters:audioConverter.outputTitle": {
+    "avant": "Audio Converti",
+    "apres": "Audio converti"
+  },
+  "converters:audioConverter.shortDescription": {
+    "avant": "Convertissez des fichiers audio en divers formats.",
+    "apres": "Convertir un fichier audio (MP3, AAC, WAV)"
+  },
+  "converters:audioConverter.title": {
+    "avant": "Convertisseur Audio",
+    "apres": "Convertisseur audio"
+  },
+  "image:compress.inputTitle": {
+    "avant": "Image d'entrée",
+    "apres": "Images de départ"
+  },
+  "image:compress.resultTitle": {
+    "avant": "Image compressée",
+    "apres": "Images compressées"
+  },
+  "image:compress.shortDescription": {
+    "avant": "Compresser des images en maintenant une qualité raisonnable.",
+    "apres": "Réduire le poids d'une image"
+  },
+  "image:compress.maxFileSizeDescription": {
+    "avant": "Taille maximale du fichier en mégaoctets",
+    "apres": "Taille maximale du fichier, en Mo"
+  },
+  "image:compress.qualityDescription": {
+    "avant": "Pourcentage de qualité d'image (plus faible signifie une taille de fichier plus petite)",
+    "apres": "Qualité de l'image, en pourcentage (plus elle est faible, plus le fichier est léger)"
+  },
+  "image:convertJgpToPng.description": {
+    "avant": "Convertissez rapidement vos images JPG en PNG. Importez simplement votre image PNG dans l'éditeur à gauche.",
+    "apres": "Convertissez rapidement une image JPG en PNG."
+  },
+  "image:convertJgpToPng.shortDescription": {
+    "avant": "Convertir rapidement vos images JPG en PNG",
+    "apres": "Convertir une image JPG en PNG"
+  },
+  "image:convertJgpToPng.title": {
+    "avant": "Convertir un JPG en PNG",
+    "apres": "JPG en PNG"
+  },
+  "image:crop.description": {
+    "avant": "Recadrez les images pour supprimer les zones indésirables.",
+    "apres": "Recadrez une image pour enlever les parties inutiles."
+  },
+  "image:crop.shortDescription": {
+    "avant": "Rogner des images rapidement.",
+    "apres": "Garder seulement une partie d'une image"
+  },
+  "image:crop.title": {
+    "avant": "Rogner une image",
+    "apres": "Recadrer une image"
+  },
+  "image:editor.description": {
+    "avant": "Éditeur d'images avancé avec des outils de recadrage, de rotation, d'annotation, d'ajustement des couleurs et d'ajout de filigranes. Retouchez vos images avec des outils professionnels directement dans votre navigateur.",
+    "apres": "Retouchez vos images directement dans le navigateur : recadrage, rotation, couleurs, texte, dessin et filigrane."
+  },
+  "image:editor.shortDescription": {
+    "avant": "Modifiez des images avec des outils et des fonctionnalités avancés",
+    "apres": "Retoucher, dessiner ou écrire sur une image"
+  },
+  "image:imageToText.description": {
+    "avant": "Extraire du texte à partir d'images (JPG, PNG) à l'aide de la reconnaissance optique de caractères (OCR).",
+    "apres": "Récupérez le texte écrit sur une photo ou une image (JPG, PNG)."
+  },
+  "image:imageToText.shortDescription": {
+    "avant": "Extraire du texte à partir d'images à l'aide de l'OCR.",
+    "apres": "Récupérer le texte écrit sur une photo"
+  },
+  "image:imageToText.title": {
+    "avant": "Conversion d'image en texte (OCR)",
+    "apres": "Image en texte"
+  },
+  "image:qrCode.description": {
+    "avant": "Générez des codes QR pour différents types de données : URL, texte, e-mail, téléphone, SMS, WiFi, vCard, etc.",
+    "apres": "Créez un QR code pour un site web, un texte, un Wi-Fi, un contact et plus encore."
+  },
+  "image:qrCode.shortDescription": {
+    "avant": "Créez des codes QR personnalisés pour différents formats de données.",
+    "apres": "Créer un QR code (site web, Wi-Fi, contact...)"
+  },
+  "image:qrCode.title": {
+    "avant": "Générateur de code QR",
+    "apres": "Créer un QR code"
+  },
+  "image:removeBackground.description": {
+    "avant": "Supprime automatiquement l'arriere-plan d'une image et conserve le sujet principal avec transparence.",
+    "apres": "Enlevez automatiquement l'arrière-plan d'une image et gardez le sujet principal, sur fond transparent."
+  },
+  "image:removeBackground.shortDescription": {
+    "avant": "Supprimer automatiquement les arrière-plans des images",
+    "apres": "Enlever le fond d'une photo"
+  },
+  "image:removeBackground.title": {
+    "avant": "Supprimer l'arrière-plan de l'image",
+    "apres": "Détourer une image"
+  },
+  "image:resize.description": {
+    "avant": "Redimensionner les images à différentes dimensions.",
+    "apres": "Changez les dimensions d'une image."
+  },
+  "image:resize.dimensionType": {
+    "avant": "Type de dimension",
+    "apres": "Dimension à régler"
+  },
+  "image:resize.inputTitle": {
+    "avant": "Image d'entrée",
+    "apres": "Image de départ"
+  },
+  "image:resize.maintainAspectRatio": {
+    "avant": "Maintenir le rapport hauteur/largeur",
+    "apres": "Conserver les proportions"
+  },
+  "image:resize.maintainAspectRatioDescription": {
+    "avant": "Conserver le rapport hauteur/largeur d'origine de l'image.",
+    "apres": "Garder les proportions d'origine de l'image."
+  },
+  "image:resize.percentageDescription": {
+    "avant": "Pourcentage de la taille d'origine (par exemple, 50 pour la demi-taille, 200 pour la double taille)",
+    "apres": "Pourcentage de la taille d'origine (50 pour deux fois plus petit, 200 pour deux fois plus grand)"
+  },
+  "image:resize.resizeMethod": {
+    "avant": "Méthode de redimensionnement",
+    "apres": "Méthode"
+  },
+  "image:resize.setHeightDescription": {
+    "avant": "Spécifiez la hauteur en pixels et calculez la largeur en fonction du rapport hauteur/largeur.",
+    "apres": "Indiquez la hauteur en pixels, la largeur est calculée automatiquement."
+  },
+  "image:resize.setWidthDescription": {
+    "avant": "Spécifiez la largeur en pixels et calculez la hauteur en fonction du rapport hauteur/largeur.",
+    "apres": "Indiquez la largeur en pixels, la hauteur est calculée automatiquement."
+  },
+  "image:resize.shortDescription": {
+    "avant": "Redimensionnez facilement les images.",
+    "apres": "Changer la taille d'une image"
+  },
+  "image:resize.title": {
+    "avant": "Redimensionner l'image",
+    "apres": "Redimensionner une image"
+  },
+  "image:resize.toolInfo.title": {
+    "avant": "Redimensionner l'image",
+    "apres": "À quoi sert cet outil ?"
+  },
+  "image:resize.toolInfo.description": {
+    "avant": "Cet outil vous permet de redimensionner des images JPG, PNG, SVG ou GIF. Vous pouvez redimensionner en spécifiant les dimensions en pixels ou en pourcentage, avec des options permettant de conserver le rapport hauteur/largeur d'origine.",
+    "apres": "Cet outil change la taille d'une image JPG, PNG, SVG ou GIF, en pixels ou en pourcentage, en gardant si vous le souhaitez les proportions d'origine."
+  },
+  "image:rotate.shortDescription": {
+    "avant": "Faites pivoter une image facilement.",
+    "apres": "Remettre une photo dans le bon sens"
+  },
+  "image:rotate.title": {
+    "avant": "Faire pivoter l'image",
+    "apres": "Faire pivoter une image"
+  },
+  "number:randomNumberGenerator.shortDescription": {
+    "avant": "Générer des nombres aléatoires dans des plages personnalisées",
+    "apres": "Tirer des nombres au hasard"
+  },
+  "number:randomNumberGenerator.title": {
+    "avant": "Générateur de nombres aléatoires",
+    "apres": "Nombres au hasard"
+  },
+  "number:randomNumberGenerator.options.generation.countDescription": {
+    "avant": "Nombre de nombres aléatoires à générer (1 à 10 000)",
+    "apres": "Combien de nombres tirer (1 à 10 000)"
+  },
+  "number:randomNumberGenerator.options.range.title": {
+    "avant": "Paramètres de plage",
+    "apres": "Plage"
+  },
+  "number:randomNumberGenerator.options.output.title": {
+    "avant": "Paramètres de sortie",
+    "apres": "Présentation du résultat"
+  }
+}

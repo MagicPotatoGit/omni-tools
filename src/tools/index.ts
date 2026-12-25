@@ -16,6 +16,7 @@ import { xmlTools } from '../pages/tools/xml';
 import { convertersTools } from '../pages/tools/converters';
 import { TFunction } from 'i18next';
 import { FullI18nKey, I18nNamespaces } from '../i18n';
+import { garderOutilsFamille } from '../famille/outils';
 
 const toolCategoriesOrder: ToolCategory[] = [
   'image-generic',
@@ -33,7 +34,7 @@ const toolCategoriesOrder: ToolCategory[] = [
   'gif',
   'converters'
 ];
-export const tools: DefinedTool[] = [
+export const tools: DefinedTool[] = garderOutilsFamille([
   ...imageTools,
   ...stringTools,
   ...jsonTools,
@@ -46,7 +47,7 @@ export const tools: DefinedTool[] = [
   ...audioTools,
   ...xmlTools,
   ...convertersTools
-];
+]);
 const categoriesConfig: {
   type: ToolCategory;
   title: FullI18nKey;

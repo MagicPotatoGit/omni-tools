@@ -1,0 +1,75 @@
+# Les Outils de la Famille
+
+Fork d'[OmniTools](https://github.com/iib0011/omni-tools) (licence MIT) : 38 outils
+choisis, en français, dans 5 catégories. Branche de travail : `famille`, partie du
+tag `v0.7.0`.
+
+## Règles
+
+- Dépôt public : aucune information privée (serveur, accès, prénoms, sauvegardes).
+- Garder `LICENSE` et la mention de l'auteur en pied de page.
+- Ne supprimer aucun fichier de l'auteur et modifier les siens le moins possible :
+  tout ce qui est à nous va dans `src/famille/`.
+- Partir d'un tag publié, jamais de `main`.
+- Liste blanche : un nouvel outil de l'auteur reste masqué par défaut.
+- Les adresses d'origine ne changent pas, y compris la faute « jgp ».
+- Aucun appel externe depuis le navigateur des visiteurs.
+
+## Organisation de `src/famille/`
+
+| Fichier                                                     | Rôle                                                                      |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `config.ts`                                                 | Liste blanche, catégories, mots-clés de recherche                         |
+| `outils.ts`                                                 | Filtre les outils et change leur catégorie affichée                       |
+| `Barre`, `Accueil`, `Categorie`, `CarteOutil`, `PiedDePage` | Écrans                                                                    |
+| `textes/manquants.json`                                     | Traductions absentes chez l'auteur (la sienne l'emporte)                  |
+| `textes/corrections.json`                                   | Traductions maladroites, corrigées tant qu'elles n'ont pas changé         |
+| `textes/en-dur.ts`                                          | Textes anglais écrits dans le code, et petites corrections                |
+| `plugin.ts`, `remplacer.ts`                                 | Appliquent `en-dur.ts` à la compilation                                   |
+| `moteurs.ts`                                                | Récupère les moteurs lourds à la compilation, avec contrôle SHA-256       |
+| `icones.json`                                               | Icônes embarquées, à régénérer avec `node src/famille/generer-icones.mjs` |
+
+Le plugin est inactif pendant les tests : ceux de l'auteur vérifient ses textes
+anglais. Si un texte à remplacer a disparu, la compilation et
+`famille.test.ts` échouent en le nommant.
+
+Corrections de comportement, dans `en-dur.ts` :
+
+- `video/trim` : `-ss` placé avant `-i`, sinon l'image peut disparaître ;
+- `number-to-words` : « and » ignoré, il donne un français faux ;
+- `image-to-text` : français par défaut, français et anglais seulement.
+
+Masquer n'est pas un contrôle parental : le code des outils masqués reste dans le site.
+
+## Compiler et tester
+
+```sh
+npm ci
+npm run build      # Internet nécessaire la première fois (environ 110 Mo de moteurs)
+npm run serve
+npx vitest run
+```
+
+- Avec Node 25 ou plus, lancer les tests avec
+  `NODE_OPTIONS=--no-experimental-webstorage`, sinon 20 tests de l'auteur échouent.
+- La compilation a besoin du dossier `.git` (`git rev-parse` dans `vite.config.ts`).
+- Les tests `*.e2e.spec.ts` de l'auteur cherchent des textes anglais : non adaptés.
+
+À vérifier à la main dans un navigateur : un vrai fichier par catégorie, dont une photo
+HEIC vers JPG ; aucun appel externe dans l'onglet réseau ; aucun texte anglais ;
+affichage sur téléphone et tablette, en clair et en sombre.
+
+## Mettre à jour depuis l'auteur
+
+1. `git fetch upstream --tags`, puis `git merge <nouveau tag>` sur `famille`.
+2. Lister les nouveaux outils et demander lesquels ajouter à `config.ts`.
+3. Régénérer les icônes. Vérifier que les versions citées dans `moteurs.ts`
+   correspondent toujours aux paquets installés.
+4. Compiler et tester comme ci-dessus.
+
+## Déployer
+
+L'image se construit avec le `Dockerfile` de l'auteur, sans changement. L'étiqueter avec
+version et date, pas seulement `latest`. La tester à côté de l'actuelle, basculer, et
+garder l'ancien conteneur arrêté pour revenir en arrière. Demander l'accord avant toute
+action sur le serveur. Les détails du serveur sont dans une note hors du dépôt.

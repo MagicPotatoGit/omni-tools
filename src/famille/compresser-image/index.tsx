@@ -1,12 +1,5 @@
 import { useContext, useRef, useState } from 'react';
-import {
-  Box,
-  InputAdornment,
-  Slider,
-  TextField,
-  Typography
-} from '@mui/material';
-import JSZip from 'jszip';
+import { Box, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import ToolContent from '@components/ToolContent';
 import ToolMultipleImageInput, {
@@ -18,7 +11,8 @@ import ToolMultiFileResult from '@components/result/ToolMultiFileResult';
 import type { ToolComponentProps } from '@tools/defineTool';
 import { CustomSnackBarContext } from '../../contexts/CustomSnackBarContext';
 import Choix from '../Choix';
-import { taille } from '../fichiers';
+import { taille, zipper } from '../fichiers';
+import Reglage, { ecrire } from '../Reglage';
 import {
   compresser,
   type Compression,
@@ -43,79 +37,6 @@ const COTES: [number, string, string][] = [
 const QUALITES = Array.from({ length: 19 }, (_, i) => 10 + i * 5);
 /** Les petits poids, les plus utiles, prennent plus de place sur le curseur */
 const POIDS = [0.1, 0.2, 0.3, 0.5, 0.7, 1, 1.5, 2, 3, 4, 5, 7, 10];
-
-const ecrire = (n: number) => String(n).replace('.', ',');
-
-/** Curseur pour le doigt, et case pour une valeur précise */
-function Reglage({
-  nom,
-  unite,
-  crans,
-  valeur,
-  aide,
-  onChange
-}: {
-  nom: string;
-  unite: string;
-  crans: number[];
-  valeur: number;
-  aide: string;
-  onChange: (valeur: number) => void;
-}) {
-  const [saisie, setSaisie] = useState<string | null>(null);
-  /** Pendant le glissement, l'image n'est pas encore recalculée */
-  const [cran, setCran] = useState<number | null>(null);
-  const [mini, maxi] = [crans[0], crans[crans.length - 1]];
-  const proche = crans.reduce(
-    (a, c, i) => (Math.abs(c - valeur) < Math.abs(crans[a] - valeur) ? i : a),
-    0
-  );
-  return (
-    <Box>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2.5 }}>
-        <Slider
-          aria-label={nom}
-          min={0}
-          max={crans.length - 1}
-          step={1}
-          value={cran ?? proche}
-          getAriaValueText={(i) => `${ecrire(crans[i])} ${unite}`}
-          onChange={(_, i) => setCran(i as number)}
-          onChangeCommitted={(_, i) => {
-            setCran(null);
-            onChange(crans[i as number]);
-          }}
-          sx={{ ml: 1.25 }}
-        />
-        {/* Largeur fixée ici : sur téléphone, une case prend toute la place */}
-        <Box sx={{ width: 112, flexShrink: 0 }}>
-          <TextField
-            size="small"
-            value={saisie ?? ecrire(cran === null ? valeur : crans[cran])}
-            onChange={(e) => {
-              setSaisie(e.target.value);
-              const n = Number(e.target.value.replace(',', '.'));
-              if (n >= mini && n <= maxi) onChange(n);
-            }}
-            onBlur={() => setSaisie(null)}
-            inputProps={{
-              inputMode: 'decimal',
-              'aria-label': `${nom}, ${unite}`
-            }}
-            InputProps={{
-              endAdornment: (
-                <InputAdornment position="end">{unite}</InputAdornment>
-              )
-            }}
-          />
-        </Box>
-      </Box>
-      <Typography fontSize={13.5} color="text.secondary" mt={0.5}>
-        {aide}
-      </Typography>
-    </Box>
-  );
-}
 
 const dimensions = ([l, h]: Dimensions) => `${l} × ${h}`;
 
@@ -192,18 +113,9 @@ export default function CompresserImage({ title }: ToolComponentProps) {
     }
     let archive: File | null = null;
     if (nouveaux.length > 1) {
-      const contenu = new JSZip();
-      nouveaux.forEach(({ fichier }, i) => {
-        // Deux photos du même nom ne doivent pas s'écraser
-        const nom = contenu.file(fichier.name)
-          ? `${i + 1}-${fichier.name}`
-          : fichier.name;
-        contenu.file(nom, fichier);
-      });
-      archive = new File(
-        [await contenu.generateAsync({ type: 'blob' })],
-        'images-compressées.zip',
-        { type: 'application/zip' }
+      archive = await zipper(
+        nouveaux.map((f) => f.fichier),
+        'images-compressées.zip'
       );
     }
     if (signal.aborted) return;

@@ -55,6 +55,19 @@ export const EN_DUR: Record<string, Remplacements> = {
       ["import('./index')", "import('../../../../../famille/images-en-gif')"]
     ]
   },
+  'src/pages/tools/image/generic/resize/meta.ts': {
+    code: [
+      [
+        "import('./index')",
+        "import('../../../../../famille/images/Redimensionner')"
+      ]
+    ]
+  },
+  'src/pages/tools/converters/convert-to-jpg/meta.ts': {
+    code: [
+      ["import('./index')", "import('../../../../famille/images/ConvertirJpg')"]
+    ]
+  },
   'src/pages/tools/audio/trim/meta.ts': {
     code: [
       ["import('./index')", "import('../../../../famille/decouper-audio')"]
@@ -881,7 +894,6 @@ export const EN_DUR: Record<string, Remplacements> = {
   [o + 'image/png/convert-jgp-to-png/index.tsx']: {
     textes: {
       'Input JPG': 'Image JPG',
-      'Output PNG': 'Image PNG',
       'PNG Transparency Color': 'Transparence',
       'Enable PNG Transparency': 'Rendre une couleur transparente',
       'Make the color below transparent.':
@@ -889,13 +901,17 @@ export const EN_DUR: Record<string, Remplacements> = {
       'With this color (to color)': 'Couleur à rendre transparente',
       'Match this % of similar. For example, 10% white will match white and a little bit of gray.':
         'Tolérance en %. Par exemple, blanc à 10 % prend aussi les gris très clairs.'
-    }
-  },
-  [o + 'converters/convert-to-jpg/index.tsx']: {
-    textes: {
-      'Quality is required': 'Indiquez la qualité',
-      'Background color is required': 'Choisissez une couleur de fond'
-    }
+    },
+    code: [
+      [
+        "import { areColorsSimilar } from 'utils/color';",
+        "import { areColorsSimilar } from 'utils/color';\nimport Poids from '../../../../../famille/Poids';"
+      ],
+      [
+        "<ToolFileResult title={'Output PNG'} value={result} extension={'png'} />",
+        "<><ToolFileResult title={'Image PNG'} value={result} extension={'png'} /><Poids avant={input} apres={result} /></>"
+      ]
+    ]
   },
   [o + 'image/generic/image-to-text/service.ts']: {
     textes: {
@@ -982,43 +998,101 @@ export const EN_DUR: Record<string, Remplacements> = {
       ["import('./index')", "import('../../../../../famille/compresser-image')"]
     ]
   },
+  [o + 'image/generic/rotate/service.ts']: {
+    // Chez l'auteur, tout sort en PNG : une photo JPG devenait 20 fois plus lourde.
+    // Et avec un angle libre, ses coins sortaient en vert.
+    code: [
+      [
+        "const outputName = tempFile('.png');",
+        "const jpg = file.type === 'image/jpeg';\n    const outputName = tempFile(jpg ? '.jpg' : '.png');"
+      ],
+      [
+        '`rotate=${radians}:ow=rotw(${radians}):oh=roth(${radians}):fillcolor=none`',
+        "`format=${jpg ? 'gbrp' : 'rgba'},rotate=${radians}:ow=rotw(${radians}):oh=roth(${radians}):fillcolor=${jpg ? 'white' : 'none'}`"
+      ],
+      [
+        '      outputName\n    ]);',
+        "      ...(jpg ? ['-q:v', '2'] : []),\n      outputName\n    ]);"
+      ],
+      [
+        "`rotated_${file.name.replace(/\\.[^/.]+$/, '.png')}`",
+        "file.name.replace(/\\.[^/.]+$/, '') + (jpg ? '-pivotée.jpg' : '-pivotée.png')"
+      ],
+      [
+        "        type: 'image/png'\n",
+        "        type: jpg ? 'image/jpeg' : 'image/png'\n"
+      ]
+    ]
+  },
   [o + 'image/generic/rotate/index.tsx']: {
     textes: {
       'Rotate angle must be at least -360': "L'angle doit être au moins -360",
       'Rotate angle must be at most 360': "L'angle doit être au plus 360",
-      'Rotate angle is required': "Indiquez l'angle",
-      '90 degrees': '90 degrés',
-      '180 degrees': '180 degrés',
-      '270 degrees': '270 degrés'
-    }
-  },
-  [o + 'image/generic/resize/index.tsx']: {
-    textes: {
-      'Width must be at least 1px': 'La largeur doit être au moins 1 px',
-      'Width is required': 'Indiquez la largeur',
-      'Height must be at least 1px': 'La hauteur doit être au moins 1 px',
-      'Height is required': 'Indiquez la hauteur',
-      'Percentage must be at least 1%': 'Le pourcentage doit être au moins 1 %',
-      'Percentage must be at most 1000%':
-        'Le pourcentage doit être au plus 1000 %',
-      'Percentage is required': 'Indiquez le pourcentage'
+      'Rotate angle is required': "Indiquez l'angle"
     },
     code: [
       [
-        "import SimpleRadio from '@components/options/SimpleRadio';",
-        "import SimpleRadio from '@components/options/SimpleRadio';\nimport Curseur from '../../../../../famille/Curseur';"
+        "import SelectWithDesc from '@components/options/SelectWithDesc';\nimport TextFieldWithDesc from '@components/options/TextFieldWithDesc';",
+        "import Pastilles from '../../../../../famille/Pastilles';\nimport Poids from '../../../../../famille/Poids';\nimport Reglage from '../../../../../famille/Reglage';\nconst DEGRES = Array.from({ length: 361 }, (_, i) => i - 180);"
+      ],
+      // Un angle libre n'est pas dans la liste des angles prédéfinis
+      [
+        "onClick={() => updateField('rotateMethod', 'Preset')}",
+        "onClick={() => { if (values.rotateMethod !== 'Preset') updateField('rotateAngle', '90'); updateField('rotateMethod', 'Preset'); }}"
       ],
       [
-        `              <Box>
-                <TextFieldWithDesc
-                  value={values.percentage}`,
-        `              <Box>
-                <Curseur
-                  valeur={values.percentage}
-                  onChange={(val) => updateField('percentage', val)}
-                />
-                <TextFieldWithDesc
-                  value={values.percentage}`
+        "onClick={() => updateField('rotateMethod', 'Custom')}",
+        "onClick={() => { if (values.rotateMethod !== 'Custom') updateField('rotateAngle', '0'); updateField('rotateMethod', 'Custom'); }}"
+      ],
+      [
+        `                <SelectWithDesc
+                  selected={values.rotateAngle}
+                  onChange={(val) => updateField('rotateAngle', val)}
+                  description={''}
+                  options={[
+                    { label: '90 degrees', value: '90' },
+                    { label: '180 degrees', value: '180' },
+                    { label: '270 degrees', value: '270' }
+                  ]}
+                />`,
+        `                <Pastilles
+                  nom="Angle"
+                  valeur={values.rotateAngle}
+                  onChange={(val) => updateField('rotateAngle', val)}
+                  options={[
+                    ['90', 'Quart de tour à droite'],
+                    ['270', 'Quart de tour à gauche'],
+                    ['180', 'Demi-tour']
+                  ]}
+                />`
+      ],
+      [
+        `                <TextFieldWithDesc
+                  value={values.rotateAngle}
+                  onOwnChange={(val) => updateField('rotateAngle', val)}
+                  description={'- 360 ↔ 360'}
+                  inputProps={{
+                    type: 'number',
+                    min: -360,
+                    max: 360
+                  }}
+                />`,
+        `                <Reglage
+                  nom="Angle"
+                  unite="°"
+                  crans={DEGRES}
+                  mini={-360}
+                  maxi={360}
+                  pas={1}
+                  valeur={Number(values.rotateAngle)}
+                  onChange={(val) => updateField('rotateAngle', String(val))}
+                  aide="Vers la droite, ou vers la gauche avec un angle négatif. Pour redresser un horizon, quelques degrés suffisent. Les coins vides sont blancs sur un JPG, transparents sur un PNG."
+                />`
+      ],
+      ['<ToolFileResult\n', '<><ToolFileResult\n'],
+      [
+        'extension={result ? getFileExtension(result.name) : undefined}\n        />',
+        'extension={result ? getFileExtension(result.name) : undefined}\n        />{!loading && <Poids avant={input} apres={result} />}</>'
       ]
     ]
   },

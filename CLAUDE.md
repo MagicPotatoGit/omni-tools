@@ -39,6 +39,8 @@ tag `v0.7.0`.
 | `convertir-audio/`                                                              | Outil à nous : format et qualité (voix ou musique), à la place de l'outil d'origine       |
 | `decouper-audio/`                                                               | Dessin du son et deux barres à déplacer, à la place des temps à saisir                    |
 | `compresser-image/`                                                             | Dimensions, qualité et poids au curseur ; l'outil d'origine réduit à 1920 px sans le dire |
+| `Passage.tsx`                                                                   | Barres de début et de fin, communes à l'audio et au GIF                                   |
+| `video-en-gif/`                                                                 | GIF : taille, vitesse, mouvement, boucle fondue ou aller-retour                           |
 | `RecadrerVideo.tsx`                                                             | Cadre à déplacer sur la vidéo, à la place des cases en pixels                             |
 | `EditeurPdf.tsx`, `AutresOutils.tsx`, `Attente.tsx`                             | Page de l’éditeur PDF, bas de page des outils, résultat vide                              |
 

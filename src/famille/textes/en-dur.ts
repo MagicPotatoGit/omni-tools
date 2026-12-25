@@ -26,6 +26,9 @@ export const EN_DUR: Record<string, Remplacements> = {
       ["import('./index')", "import('../../../../famille/convertir-audio')"]
     ]
   },
+  'src/pages/tools/converters/video-to-gif/meta.ts': {
+    code: [["import('./index')", "import('../../../../famille/video-en-gif')"]]
+  },
   'src/pages/tools/audio/trim/meta.ts': {
     code: [
       ["import('./index')", "import('../../../../famille/decouper-audio')"]

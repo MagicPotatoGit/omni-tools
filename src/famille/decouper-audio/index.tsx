@@ -2,18 +2,13 @@ import { useContext, useEffect, useRef, useState } from 'react';
 import {
   Box,
   Button,
-  IconButton,
-  Slider,
-  TextField,
   ToggleButton,
   ToggleButtonGroup,
   Typography
 } from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
 import CloseIcon from '@mui/icons-material/Close';
 import PauseIcon from '@mui/icons-material/Pause';
 import PlayIcon from '@mui/icons-material/PlayArrow';
-import RemoveIcon from '@mui/icons-material/Remove';
 import { useTheme } from '@mui/material/styles';
 import ToolAudioInput from '@components/input/ToolAudioInput';
 import ToolFileResult from '@components/result/ToolFileResult';
@@ -26,8 +21,16 @@ import {
 } from '../convertir-audio/service';
 import { taille } from '../fichiers';
 import { PanneauEntree, PanneauResultat } from '../Panneaux';
+import {
+  Barres,
+  bornerDebut,
+  bornerFin,
+  Bornes,
+  MINI,
+  useLecture
+} from '../Passage';
 import { styleBouton, styleChoix, styleRangee } from '../styles';
-import { ecrireInstant, lireInstant, lireSon } from './onde';
+import { ecrireInstant, lireSon } from './onde';
 
 const SORTIES: [string, AudioFormat, Qualite][] = [
   ['Musique (MP3)', 'mp3', 'meilleur'],
@@ -36,8 +39,6 @@ const SORTIES: [string, AudioFormat, Qualite][] = [
   ['WAV (lourd)', 'wav', 'meilleur']
 ];
 const TRAITS = 160;
-/** Passage le plus court, en secondes */
-const MINI = 0.1;
 
 function Dessin({ traits }: { traits: number[] }) {
   const { palette } = useTheme();
@@ -67,72 +68,6 @@ function Dessin({ traits }: { traits: number[] }) {
   );
 }
 
-/** Réglage fin d'une barre : − et +, ou le temps écrit à la main */
-function Borne({
-  nom,
-  valeur,
-  pas,
-  disabled,
-  onChange
-}: {
-  nom: string;
-  valeur: number;
-  pas: number;
-  disabled: boolean;
-  onChange: (secondes: number) => void;
-}) {
-  const [saisie, setSaisie] = useState<string | null>(null);
-  const valider = () => {
-    const lu = saisie === null ? null : lireInstant(saisie);
-    if (lu !== null) onChange(lu);
-    setSaisie(null);
-  };
-  const bouton = (signe: 1 | -1) => (
-    <IconButton
-      color="primary"
-      disabled={disabled}
-      aria-label={`${nom} : ${signe > 0 ? 'plus tard' : 'plus tôt'}`}
-      onClick={() => onChange(valeur + signe * pas)}
-      sx={{
-        width: 44,
-        height: 44,
-        flexShrink: 0,
-        bgcolor: 'action.hover'
-      }}
-    >
-      {signe > 0 ? <AddIcon /> : <RemoveIcon />}
-    </IconButton>
-  );
-  return (
-    <Box sx={{ flex: { xs: '1 1 0', sm: 'none' }, minWidth: 0 }}>
-      <Typography fontWeight={700} fontSize={14} mb={0.5}>
-        {nom}
-      </Typography>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-        {bouton(-1)}
-        <TextField
-          size="small"
-          disabled={disabled}
-          value={saisie ?? ecrireInstant(valeur)}
-          onChange={(e) => setSaisie(e.target.value)}
-          onBlur={valider}
-          onKeyDown={(e) => e.key === 'Enter' && valider()}
-          inputProps={{
-            'aria-label': `${nom} (minutes:secondes)`,
-            style: { textAlign: 'center', paddingLeft: 0, paddingRight: 0 }
-          }}
-          sx={{
-            width: { xs: '100%', sm: 104 },
-            // En dessous de 16 px, l'iPhone zoome sur la page
-            '& input': { fontSize: 16 }
-          }}
-        />
-        {bouton(1)}
-      </Box>
-    </Box>
-  );
-}
-
 /**
  * Page « Découper un audio ». Chez l'auteur, il faut saisir le début et la fin
  * en HH:MM:SS ; ici, deux barres se déplacent sur le dessin du son.
@@ -145,12 +80,11 @@ export default function DecouperAudio() {
   /** null : pas encore dessiné ; vide : dessin impossible */
   const [traits, setTraits] = useState<number[] | null>(null);
   const [[debut, fin], setPassage] = useState([0, 0]);
-  const [instant, setInstant] = useState<number | null>(null);
-  const [lecture, setLecture] = useState(false);
   const [sortie, setSortie] = useState(SORTIES[0][0]);
   const [resultat, setResultat] = useState<File | null>(null);
   const [enCours, setEnCours] = useState(false);
   const audio = useRef<HTMLAudioElement>(null);
+  const { lecture, setLecture, instant, setInstant } = useLecture(audio, fin);
   const bas = useRef<HTMLDivElement>(null);
   const essai = useRef(0);
   /** Les barres ont bougé : ne plus les remettre aux extrémités */
@@ -171,21 +105,6 @@ export default function DecouperAudio() {
       URL.revokeObjectURL(url);
     };
   }, [source]);
-
-  // Suit la lecture, et l'arrête pile à la seconde barre
-  useEffect(() => {
-    if (!lecture) return;
-    let image = 0;
-    const suivre = () => {
-      const a = audio.current;
-      if (!a) return;
-      setInstant(a.currentTime);
-      if (a.currentTime >= fin) a.pause();
-      else image = requestAnimationFrame(suivre);
-    };
-    suivre();
-    return () => cancelAnimationFrame(image);
-  }, [lecture, fin]);
 
   useEffect(() => {
     if (enCours) bas.current?.scrollIntoView({ behavior: 'smooth' });
@@ -221,11 +140,9 @@ export default function DecouperAudio() {
     setInstant(null);
     setPassage([d, f]);
   };
-  const deplacerDebut = (s: number) =>
-    deplacer(Math.max(0, Math.min(s, fin - MINI)), fin);
+  const deplacerDebut = (s: number) => deplacer(bornerDebut(s, fin), fin);
   const deplacerFin = (s: number) =>
-    // Tout au bout, garder aussi les derniers centièmes
-    deplacer(debut, s > duree - MINI ? duree : Math.max(s, debut + MINI));
+    deplacer(debut, bornerFin(s, debut, duree));
 
   const ecouter = (depuis: number) => {
     const a = audio.current;
@@ -273,15 +190,14 @@ export default function DecouperAudio() {
       </Box>
     );
 
-  const pour100 = (s: number) => `${(s / duree) * 100}%`;
-  const masque = {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    bgcolor: 'background.paper',
-    opacity: 0.78,
-    pointerEvents: 'none'
-  } as const;
+  const passage = {
+    duree,
+    debut,
+    fin,
+    disabled: enCours,
+    onDebut: deplacerDebut,
+    onFin: deplacerFin
+  };
 
   return (
     <Box id="tool">
@@ -311,93 +227,18 @@ export default function DecouperAudio() {
             );
           }}
         />
-        <Box
-          sx={{
-            height: { xs: 130, md: 170 },
-            px: 2,
-            borderRadius: '20px',
-            overflow: 'hidden',
-            bgcolor: 'action.hover'
-          }}
-        >
-          <Box sx={{ position: 'relative', height: '100%' }}>
-            {traits === null ? (
-              <Typography
-                color="text.secondary"
-                sx={{ pt: 1.5, textAlign: 'center' }}
-              >
-                Dessin du son en cours...
-              </Typography>
-            ) : (
-              <Dessin
-                traits={traits.length ? traits : Array(TRAITS).fill(0.3)}
-              />
-            )}
-            {duree > 0 && (
-              <>
-                <Box
-                  sx={{ ...masque, left: -16, right: pour100(duree - debut) }}
-                />
-                <Box sx={{ ...masque, left: pour100(fin), right: -16 }} />
-                {instant !== null && (
-                  <Box
-                    sx={{
-                      position: 'absolute',
-                      top: 0,
-                      bottom: 0,
-                      left: pour100(Math.min(instant, duree)),
-                      width: 2,
-                      ml: '-1px',
-                      bgcolor: 'text.primary',
-                      pointerEvents: 'none'
-                    }}
-                  />
-                )}
-                <Slider
-                  value={[debut, fin]}
-                  min={0}
-                  max={duree}
-                  step={0.1}
-                  disableSwap
-                  disabled={enCours}
-                  getAriaLabel={(i) => (i ? 'Fin' : 'Début')}
-                  getAriaValueText={ecrireInstant}
-                  onChange={(_, v, barre) => {
-                    const [d, f] = v as number[];
-                    if (barre) deplacerFin(f);
-                    else deplacerDebut(d);
-                  }}
-                  sx={{
-                    position: 'absolute',
-                    inset: 0,
-                    height: '100%',
-                    p: '0 !important',
-                    '& .MuiSlider-rail, & .MuiSlider-track': { opacity: 0 },
-                    '& .MuiSlider-thumb': {
-                      width: 6,
-                      height: '100%',
-                      borderRadius: '3px',
-                      bgcolor: 'primary.main',
-                      boxShadow: 'none',
-                      // Poignée ronde, facile à viser
-                      '&::before': {
-                        inset: 'auto',
-                        width: 28,
-                        height: 28,
-                        borderRadius: '50%',
-                        bgcolor: 'primary.main',
-                        border: '3px solid',
-                        borderColor: 'background.paper',
-                        boxShadow: 'none'
-                      },
-                      '&::after': { width: 44, height: '100%' }
-                    }
-                  }}
-                />
-              </>
-            )}
-          </Box>
-        </Box>
+        <Barres {...passage} instant={instant} hauteur={{ xs: 130, md: 170 }}>
+          {traits === null ? (
+            <Typography
+              color="text.secondary"
+              sx={{ pt: 1.5, textAlign: 'center' }}
+            >
+              Dessin du son en cours...
+            </Typography>
+          ) : (
+            <Dessin traits={traits.length ? traits : Array(TRAITS).fill(0.3)} />
+          )}
+        </Barres>
         {traits?.length === 0 && duree > 0 && (
           <Typography variant="body2" color="text.secondary" mt={1}>
             Ce son ne peut pas être dessiné, mais les barres fonctionnent.
@@ -424,28 +265,7 @@ export default function DecouperAudio() {
             Écouter la fin
           </Button>
         </Box>
-        <Box
-          sx={{
-            display: 'flex',
-            gap: { xs: 1.5, sm: 4 },
-            my: 2
-          }}
-        >
-          <Borne
-            nom="Début"
-            valeur={debut}
-            pas={duree > 600 ? 1 : 0.1}
-            disabled={!duree || enCours}
-            onChange={deplacerDebut}
-          />
-          <Borne
-            nom="Fin"
-            valeur={fin}
-            pas={duree > 600 ? 1 : 0.1}
-            disabled={!duree || enCours}
-            onChange={deplacerFin}
-          />
-        </Box>
+        <Bornes {...passage} />
         <ToggleButtonGroup
           exclusive
           color="primary"

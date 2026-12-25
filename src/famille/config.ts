@@ -59,7 +59,14 @@ export const CATEGORIES: CategorieFamille[] = [
       'video/change-speed': ['accélérer', 'ralentir', 'ralenti'],
       'video/add-audio': ['musique', 'son', 'bande son'],
       'video/resize': ['taille', 'résolution', 'film'],
-      'converters/video-to-gif': ['animation', 'animé']
+      'converters/video-to-gif': [
+        'animation',
+        'animé',
+        'boomerang',
+        'boucle',
+        'ralenti',
+        'accéléré'
+      ]
     }
   },
   {

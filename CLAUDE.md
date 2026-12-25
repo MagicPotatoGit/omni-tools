@@ -48,6 +48,7 @@ anglais. Si un texte à remplacer a disparu, la compilation et
 Corrections de comportement, dans `en-dur.ts` :
 
 - `video/trim` : `-ss` placé avant `-i`, sinon l'image peut disparaître ;
+- `image-generic/crop` : l'ovale dessiné est respecté, et sort en PNG transparent ;
 - `number-to-words` : « and » ignoré, il donne un français faux ;
 - `image-to-text` : français par défaut, français et anglais seulement.
 

@@ -295,7 +295,7 @@ export const EN_DUR: Record<string, Remplacements> = {
       ],
       ['        <Separator backgroundColor="#5581b5" margin="50px" />\n', ''],
 
-      ['${toolTitle} - OmniTools', '${toolTitle} - Les Outils de la Famille']
+      ['${toolTitle} - OmniTools', '${toolTitle} - Les Outils de Coco']
     ]
   },
   'src/components/input/BaseFileInput.tsx': {

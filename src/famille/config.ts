@@ -1,13 +1,13 @@
 import type { ToolCategory } from '@tools/defineTool';
 
 /**
- * Configuration de « Les Outils de la Famille ».
+ * Configuration de « Les Outils de Coco ».
  *
  * Liste blanche : seuls les outils cités ici sont visibles. Un nouvel outil
  * ajouté par l'auteur d'OmniTools reste donc masqué tant qu'on ne l'ajoute pas.
  * Les adresses sont celles de l'auteur, y compris la faute « jgp ».
  */
-export const NOM_SITE = 'Les Outils de la Famille';
+export const NOM_SITE = 'Les Outils de Coco';
 
 export interface CategorieFamille {
   /** Catégorie de l'auteur réutilisée pour l'affichage et l'adresse */

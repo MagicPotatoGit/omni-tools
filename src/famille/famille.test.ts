@@ -13,7 +13,7 @@ const t = ((cle: string) => cle) as unknown as Parameters<
   typeof getToolsByCategory
 >[1];
 
-describe('Les Outils de la Famille', () => {
+describe('Les Outils de Coco', () => {
   it('retrouve les 39 adresses de la liste blanche, et rien d’autre', () => {
     expect(adressesFamille).toHaveLength(39);
     expect(tools.map(({ path }) => path)).toEqual(adressesFamille);

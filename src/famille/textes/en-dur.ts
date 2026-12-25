@@ -34,6 +34,23 @@ export const EN_DUR: Record<string, Remplacements> = {
   'src/components/input/BaseFileInput.tsx': {
     code: [
       [
+        "import { useTranslation } from 'react-i18next';",
+        "import { useTranslation } from 'react-i18next';\nimport { estCopiable, imageACopier } from '../../famille/copier';"
+      ],
+      // La copie ne faisait rien ici : elle attendait une liste de fichiers
+      [
+        `    if (isArray(value)) {
+      const blob = new Blob([value[0]], { type: value[0].type });
+      const clipboardItem = new ClipboardItem({ [value[0].type]: blob });`,
+        `    const fichier = isArray(value) ? value[0] : value;
+    if (estCopiable(fichier)) {
+      const clipboardItem = imageACopier(fichier);`
+      ],
+      [
+        'handleCopy={handleCopy}',
+        'handleCopy={estCopiable(isArray(value) ? value[0] : value) ? handleCopy : undefined}'
+      ],
+      [
         "`Invalid file type. Please use ${accept.join(', ')}`",
         "`Ce type de fichier n'est pas accepté. Formats possibles : ${accept.join(', ')}`"
       ],
@@ -64,6 +81,20 @@ export const EN_DUR: Record<string, Remplacements> = {
   'src/components/result/ToolFileResult.tsx': {
     textes: { Result: 'Résultat' },
     code: [
+      [
+        "import { useTranslation } from 'react-i18next';",
+        "import { useTranslation } from 'react-i18next';\nimport { estCopiable, imageACopier } from '../../famille/copier';"
+      ],
+      [
+        `      const blob = new Blob([value], { type: value.type });
+      const clipboardItem = new ClipboardItem({ [value.type]: blob });`,
+        '      const clipboardItem = imageACopier(value);'
+      ],
+      [
+        `          fileType === 'video' || fileType === 'audio' || fileType === 'pdf'
+`,
+        '          !estCopiable(value)\n'
+      ],
       [
         'File processed successfully. Click download to save the',
         "C'est prêt. Cliquez sur Télécharger pour enregistrer le"

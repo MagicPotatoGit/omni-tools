@@ -40,23 +40,6 @@ export const CATEGORIES: CategorieFamille[] = [
     }
   },
   {
-    type: 'pdf',
-    titre: 'PDF',
-    icone: 'mdi:file-document-edit',
-    couleur: '#E06C5A',
-    outils: {
-      'pdf/merge-pdf': ['assembler', 'réunir', 'joindre'],
-      'pdf/split-pdf': ['séparer', 'découper', 'extraire', 'pages'],
-      'pdf/rotate-pdf': ['tourner', 'orientation'],
-      'pdf/compress-pdf': ['alléger', 'réduire', 'poids'],
-      'pdf/convert-to-pdf': ['photo', 'jpg', 'heic', 'scanner'],
-      'pdf/pdf-to-png': ['image', 'photo'],
-      'pdf/editor': ['signer', 'remplir', 'annoter', 'formulaire'],
-      'pdf/protect-pdf': ['mot de passe', 'verrouiller', 'sécuriser'],
-      'pdf/extract-image-from-pdf': ['photo', 'récupérer']
-    }
-  },
-  {
     type: 'video',
     titre: 'Vidéo',
     icone: 'mdi:video',
@@ -84,6 +67,23 @@ export const CATEGORIES: CategorieFamille[] = [
       'audio/extract-audio': ['musique', 'son', 'mp3'],
       'converters/audio-converter': ['mp3', 'wav', 'musique', 'son'],
       'audio/change-speed': ['accélérer', 'ralentir', 'musique', 'son']
+    }
+  },
+  {
+    type: 'pdf',
+    titre: 'PDF',
+    icone: 'mdi:file-document-edit',
+    couleur: '#E06C5A',
+    outils: {
+      'pdf/merge-pdf': ['assembler', 'réunir', 'joindre'],
+      'pdf/split-pdf': ['séparer', 'découper', 'extraire', 'pages'],
+      'pdf/rotate-pdf': ['tourner', 'orientation'],
+      'pdf/compress-pdf': ['alléger', 'réduire', 'poids'],
+      'pdf/convert-to-pdf': ['photo', 'jpg', 'heic', 'scanner'],
+      'pdf/pdf-to-png': ['image', 'photo'],
+      'pdf/editor': ['signer', 'remplir', 'annoter', 'formulaire'],
+      'pdf/protect-pdf': ['mot de passe', 'verrouiller', 'sécuriser'],
+      'pdf/extract-image-from-pdf': ['photo', 'récupérer']
     }
   },
   {

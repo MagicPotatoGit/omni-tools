@@ -662,5 +662,21 @@
   "number:randomNumberGenerator.options.output.title": {
     "avant": "Paramètres de sortie",
     "apres": "Présentation du résultat"
+  },
+  "translation:resultFooter.copy": {
+    "avant": "Copier dans le presse-papiers",
+    "apres": "Copier"
+  },
+  "translation:inputFooter.copyToClipboard": {
+    "avant": "Copier dans le presse-papiers",
+    "apres": "Copier"
+  },
+  "translation:baseFileInput.copyFailed": {
+    "avant": "Échec de la copie : {{error}}",
+    "apres": "La copie n'a pas marché."
+  },
+  "translation:toolFileResult.copyFailed": {
+    "avant": "Échec de la copie : {{error}}",
+    "apres": "La copie n'a pas marché. Utilisez plutôt le bouton Télécharger."
   }
 }

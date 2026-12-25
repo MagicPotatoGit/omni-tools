@@ -3,6 +3,8 @@ import { Button } from '@mui/material';
 import ContentPasteIcon from '@mui/icons-material/ContentPaste';
 import { CustomSnackBarContext } from '../contexts/CustomSnackBarContext';
 import { isAcceptedFile } from '../hooks/useFileDrop';
+import { imageRetenue } from './copier';
+import { estTactile } from './fichiers';
 import { styleBouton } from './styles';
 
 /** Le navigateur sait lire ce qui est copié, et l'outil accepte une image */
@@ -44,8 +46,13 @@ export default function BoutonColler({ onImage, onTexte }: Props) {
       else if (onTexte) onTexte(contenu as string);
       else onImage(contenu as File);
     } catch {
+      // Lecture interdite : reste ce qui a été copié depuis ce site
+      const image = onImage && (await imageRetenue().catch(() => undefined));
+      if (image) return onImage(image);
       showSnackBar(
-        "Le navigateur n'a pas autorisé le collage. Acceptez sa demande et réessayez.",
+        estTactile()
+          ? 'Votre navigateur bloque ce bouton. Choisissez plutôt un fichier.'
+          : 'Votre navigateur bloque ce bouton. Appuyez sur les touches Ctrl et V pour coller.',
         'error'
       );
     }

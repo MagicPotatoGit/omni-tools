@@ -30,8 +30,18 @@ async function enPng(fichier: File): Promise<Blob> {
   }
 }
 
+let derniereCopie: Blob | Promise<Blob> | undefined;
+
 /** À créer sans attendre la conversion : Safari l'exige pendant le clic */
-export const imageACopier = (fichier: File) =>
-  new ClipboardItem({
-    'image/png': fichier.type === 'image/png' ? fichier : enPng(fichier)
-  });
+export function imageACopier(fichier: File) {
+  derniereCopie = fichier.type === 'image/png' ? fichier : enPng(fichier);
+  return new ClipboardItem({ 'image/png': derniereCopie });
+}
+
+/**
+ * Dernière image copiée depuis ce site, tant que la page reste ouverte. Sert
+ * au bouton Coller quand le navigateur interdit de lire ce qui est copié.
+ */
+export const imageRetenue = async (): Promise<File | undefined> =>
+  derniereCopie &&
+  new File([await derniereCopie], 'image-collee.png', { type: 'image/png' });

@@ -1,0 +1,269 @@
+import type { Conversion as TConversion } from 'mediabunny';
+import type { Estimation, Format, Poids } from './service';
+
+/**
+ * Conversion par la puce vidéo de l'appareil (WebCodecs) : bien plus rapide que
+ * ffmpeg, et presque sans mémoire. Renvoie null dès que l'appareil ou la vidéo
+ * ne s'y prête pas : ffmpeg prend alors le relais.
+ */
+const DEBITS: Record<Exclude<Poids, 'meilleur'>, [number, number]> = {
+  // Plus petit côté au maximum, bits par seconde
+  leger: [720, 1_500_000],
+  normal: [1080, 5_000_000]
+};
+const SON = 128_000;
+/** Sans avancée pendant ce temps, la puce est considérée comme bloquée */
+const BLOCAGE = 20_000;
+/** Durée d'essai pour mesurer la vitesse, en secondes de vidéo */
+const ESSAI = 2;
+
+let enCours: TConversion | null = null;
+export const arreterPuce = () => void enCours?.cancel().catch(() => {});
+
+export interface Mesures {
+  largeur: number;
+  hauteur: number;
+  cadence: number;
+  /** Débit de l'image de départ, en bits par seconde */
+  debit: number;
+  codec: string | null;
+}
+
+/** Taille, cadence et débit de la vidéo convertie */
+export function viser(m: Mesures, poids: Poids) {
+  const [cote, debit] =
+    poids === 'meilleur'
+      ? // H.264 demande plus de place que HEVC ou AV1 à qualité égale
+        [Infinity, m.debit * (m.codec === 'avc' ? 1 : 1.5)]
+      : DEBITS[poids];
+  const echelle = Math.min(1, cote / Math.min(m.largeur, m.hauteur));
+  const pair = (taille: number) => Math.round((taille * echelle) / 2) * 2;
+  return {
+    width: pair(m.largeur),
+    height: pair(m.hauteur),
+    frameRate: poids !== 'meilleur' && m.cadence > 31 ? 30 : undefined,
+    // Jamais plus lourd que l'original
+    bitrate: Math.round(poids === 'meilleur' ? debit : Math.min(debit, m.debit))
+  };
+}
+
+/** Une puce défaillante peut rendre un fichier sans image, ou tronqué */
+async function verifier(
+  M: typeof import('mediabunny'),
+  donnees: ArrayBuffer,
+  duree: number
+) {
+  const input = new M.Input({
+    source: new M.BufferSource(donnees),
+    formats: M.ALL_FORMATS
+  });
+  try {
+    const image = await input.getPrimaryVideoTrack();
+    const obtenue = (await image?.computeDuration()) ?? 0;
+    if (obtenue < duree - Math.max(1, duree * 0.05))
+      throw new Error(`image incomplète : ${obtenue} s sur ${duree} s`);
+  } finally {
+    input.dispose();
+  }
+}
+
+async function preparer(
+  source: File,
+  format: Format,
+  poids: Poids,
+  arrete: () => boolean
+) {
+  if (format === 'webm' || typeof VideoEncoder === 'undefined') return null;
+  const M = await import('mediabunny');
+  const input = new M.Input({
+    source: new M.BlobSource(source),
+    formats: M.ALL_FORMATS
+  });
+  try {
+    const image = await input.getPrimaryVideoTrack();
+    if (!image || !(await image.canDecode())) return null;
+    const son = await input.getPrimaryAudioTrack();
+    const [largeur, hauteur, codec, hdr, stats, duree] = await Promise.all([
+      image.getDisplayWidth(),
+      image.getDisplayHeight(),
+      image.getCodec(),
+      image.hasHighDynamicRange(),
+      image.computePacketStats(120),
+      input.computeDuration()
+    ]);
+    if (!duree) return null;
+    const sonBon =
+      !son || ['aac', 'mp3'].includes((await son.getCodec()) ?? '');
+    // Même contenu, autre emballage : rien à recalculer
+    const copie = poids === 'meilleur' && codec === 'avc' && !hdr && sonBon;
+
+    const debitSon = son
+      ? Math.min(
+          SON * 2,
+          (await son.computePacketStats(120)).averageBitrate || SON
+        )
+      : 0;
+    const vise = viser(
+      {
+        largeur,
+        hauteur,
+        cadence: stats.averagePacketRate,
+        debit: Math.max(
+          200_000,
+          stats.averageBitrate,
+          // Le début d'une vidéo n'est pas toujours représentatif
+          (source.size * 8) / duree - debitSon
+        ),
+        codec
+      },
+      poids
+    );
+
+    const lancer = async (
+      fin: number | undefined,
+      onProgres: (part: number) => void
+    ) => {
+      const target = new M.BufferTarget();
+      const output = new M.Output({
+        format:
+          format === 'mkv'
+            ? new M.MkvOutputFormat()
+            : format === 'mov'
+              ? new M.MovOutputFormat({ fastStart: 'in-memory' })
+              : new M.Mp4OutputFormat({ fastStart: 'in-memory' }),
+        target
+      });
+      const { bitrate, ...taille } = vise;
+      // Le HDR passe par une surface ordinaire : le navigateur adapte les
+      // couleurs pour qu'elles soient justes sur tous les écrans
+      const toile = hdr
+        ? new OffscreenCanvas(taille.width, taille.height)
+        : null;
+      const dessin = toile?.getContext('2d', { alpha: false });
+      const conversion = await M.Conversion.init({
+        input,
+        output,
+        tracks: 'primary',
+        trim: fin ? { start: 0, end: fin } : undefined,
+        tags: {},
+        showWarnings: false,
+        video: copie
+          ? {}
+          : {
+              ...taille,
+              fit: 'fill',
+              codec: 'avc',
+              quality: new M.Quality({ bitrate }),
+              forceTranscode: true,
+              allowTransformationMetadata: false,
+              ...(toile &&
+                dessin && {
+                  process: (image) => {
+                    image.draw(dessin, 0, 0, toile.width, toile.height);
+                    return toile;
+                  }
+                })
+            },
+        audio: copie ? {} : { codec: 'aac' }
+      });
+      if (
+        !conversion.isValid ||
+        conversion.utilizedTracks.length < (son ? 2 : 1)
+      )
+        return null;
+      if (arrete()) throw new Error('arrêté');
+      enCours = conversion;
+      let dernier = performance.now();
+      conversion.onProgress = (part) => {
+        dernier = performance.now();
+        onProgres(part);
+      };
+      let bloque = false;
+      const garde = setInterval(() => {
+        // Page cachée : le navigateur peut ralentir, ce n'est pas un blocage
+        if (document.hidden) dernier = performance.now();
+        else if (performance.now() - dernier > BLOCAGE) {
+          bloque = true;
+          conversion.cancel().catch(() => {});
+        }
+      }, 1000);
+      try {
+        await conversion.execute();
+        if (!target.buffer) throw new Error('résultat vide');
+        await verifier(M, target.buffer, fin ?? duree);
+        return target.buffer;
+      } catch (erreur) {
+        throw bloque ? new Error('puce vidéo bloquée') : erreur;
+      } finally {
+        clearInterval(garde);
+        if (enCours === conversion) enCours = null;
+      }
+    };
+    return {
+      duree,
+      copie,
+      octets: copie ? source.size : ((vise.bitrate + debitSon) * duree) / 8,
+      lancer,
+      fermer: () => input.dispose()
+    };
+  } catch (erreur) {
+    input.dispose();
+    throw erreur;
+  }
+}
+
+export async function convertirPuce(
+  source: File,
+  format: Format,
+  poids: Poids,
+  onProgres: (pourcent: number) => void,
+  arrete: () => boolean
+): Promise<ArrayBuffer | null> {
+  const travail = await preparer(source, format, poids, arrete);
+  if (!travail) return null;
+  try {
+    return await travail.lancer(undefined, (part) =>
+      onProgres(Math.min(99, Math.round(part * 100)))
+    );
+  } finally {
+    travail.fermer();
+  }
+}
+
+/** Le poids se déduit du débit demandé ; seul le temps demande un essai */
+export async function estimerPuce(
+  source: File,
+  format: Format,
+  poids: Poids,
+  arrete: () => boolean
+): Promise<Estimation | null> {
+  const travail = await preparer(source, format, poids, arrete);
+  if (!travail) return null;
+  try {
+    const { duree, octets, copie } = travail;
+    if (copie) return { octets, min: octets, max: octets, secondes: 0 };
+    const fin = Math.min(ESSAI, duree);
+    // Le démarrage de la puce ne compte qu'une fois : mesurer la suite
+    let debut: [number, number] | null = null;
+    let suite: [number, number] | null = null;
+    const depart = performance.now();
+    const essai = await travail.lancer(fin, (part) => {
+      const point: [number, number] = [part, performance.now()];
+      if (!debut && part > 0.2) debut = point;
+      else suite = point;
+    });
+    if (!essai) return null;
+    const total = performance.now() - depart;
+    const [a, b] = [debut, suite] as ([number, number] | null)[];
+    const rythme =
+      a && b && b[0] - a[0] > 0.3 ? (b[1] - a[1]) / (b[0] - a[0]) : total;
+    return {
+      octets,
+      min: octets,
+      max: octets,
+      secondes: (Math.max(rythme, total / 4) / 1000) * (duree / fin)
+    };
+  } finally {
+    travail.fermer();
+  }
+}

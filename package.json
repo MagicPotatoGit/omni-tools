@@ -69,6 +69,7 @@
     "lint-staged": "^15.4.3",
     "locize": "^4.0.14",
     "lodash": "^4.17.21",
+    "mediabunny": "1.66.8",
     "mime": "^4.0.6",
     "morsee": "^1.0.9",
     "nerdamer-prime": "^1.2.4",

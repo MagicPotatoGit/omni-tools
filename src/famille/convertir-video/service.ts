@@ -1,5 +1,6 @@
 import type { FFFSType, FFmpeg } from '@ffmpeg/ffmpeg';
 import { resetFFmpeg, runFFmpegTask } from 'lib/ffmpeg';
+import { arreterPuce, convertirPuce, estimerPuce } from './puce';
 
 export type Format = 'mp4' | 'mov' | 'mkv' | 'webm';
 export type Poids = 'leger' | 'normal' | 'meilleur';
@@ -94,6 +95,20 @@ export function gourmand(description: string, poids: Poids, options: string[]) {
   );
 }
 
+/** Interrompt tout calcul, quel que soit le moteur */
+export function arreterCalculs() {
+  arreterPuce();
+  resetFFmpeg();
+}
+
+/** Fichier converti, nommé d'après l'original */
+const emballer = (source: File, donnees: BlobPart, format: Format) =>
+  new File(
+    [donnees],
+    `${source.name.replace(/\.[^/.]+$/, '')}-converti.${format}`,
+    { type: TYPES[format] }
+  );
+
 type Atelier = {
   ffmpeg: FFmpeg;
   tempFile: (extension: string) => string;
@@ -176,18 +191,14 @@ function convertirUneFois(
         ffmpeg.off('progress', suivre);
       }
       const donnees = (await ffmpeg.readFile(sortie)) as Uint8Array;
-      const nom = source.name.replace(/\.[^/.]+$/, '');
-      return new File(
-        [donnees as unknown as BlobPart],
-        `${nom}-converti.${format}`,
-        { type: TYPES[format] }
-      );
+      return emballer(source, donnees as unknown as BlobPart, format);
     }
   );
 }
 
 /**
- * Un moteur neuf à chaque essai : il ne rend jamais la mémoire déjà prise, et
+ * La puce vidéo de l'appareil d'abord, sinon ffmpeg.
+ * Pour ffmpeg, un moteur neuf à chaque essai : il ne rend jamais la mémoire déjà prise, et
  * reste inutilisable après en avoir manqué.
  */
 export async function convertirVideo(
@@ -197,8 +208,24 @@ export async function convertirVideo(
   onProgres: (pourcent: number) => void,
   arrete: () => boolean
 ): Promise<File> {
-  const depart = performance.now();
   resetFFmpeg();
+  try {
+    const donnees = await convertirPuce(
+      source,
+      format,
+      poids,
+      onProgres,
+      arrete
+    );
+    if (donnees) return emballer(source, donnees, format);
+  } catch (erreur) {
+    if (arrete()) throw erreur;
+    console.warn('Puce vidéo inutilisable, passage à ffmpeg', erreur);
+    onProgres(0);
+  }
+  if (arrete()) throw new Error('arrêté');
+
+  const depart = performance.now();
   try {
     return await convertirUneFois(source, format, poids, onProgres);
   } catch (erreur) {
@@ -405,6 +432,14 @@ export async function estimer(
   onApercu: (estimation: Estimation) => void,
   arrete: () => boolean
 ): Promise<Estimation | null | 'demande'> {
+  try {
+    const prevue = await estimerPuce(source, format, poids, arrete);
+    if (prevue) return prevue;
+  } catch (erreur) {
+    if (!arrete())
+      console.warn('Puce vidéo inutilisable, estimation par ffmpeg', erreur);
+  }
+
   let apercu: Estimation | null = null;
   for (let essai = 0; essai < 2 && !arrete(); essai++) {
     try {

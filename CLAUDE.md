@@ -29,7 +29,7 @@ tag `v0.7.0`.
 | `moteurs.ts`                                                | Récupère les moteurs lourds à la compilation, avec contrôle SHA-256       |
 | `icones.json`                                               | Icônes embarquées, à régénérer avec `node src/famille/generer-icones.mjs` |
 | `ZoneFichier`, `PiedEntree`, `PiedResultat`, `Bouton*.tsx`  | Choix de fichier, Coller, Copier, Partager, branchés par `en-dur.ts`      |
-| `convertir-video/`                                          | Outil à nous, ajouté dans `src/tools/index.ts`                            |
+| `convertir-video/`                                          | Outil à nous : `puce.ts` (WebCodecs, rapide), sinon `service.ts` (ffmpeg) |
 | `EditeurPdf.tsx`, `AutresOutils.tsx`, `Attente.tsx`         | Page de l’éditeur PDF, bas de page des outils, résultat vide              |
 
 Le plugin est inactif pendant les tests : ceux de l'auteur vérifient ses textes

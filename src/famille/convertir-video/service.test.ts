@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { viser } from './puce';
 import {
   choisirOptions,
   gourmand,
@@ -49,6 +50,38 @@ describe('choisirOptions', () => {
   });
   it('refuse un fichier sans vidéo', () => {
     expect(() => choisirOptions(AAC, 'mp4', 'normal')).toThrow();
+  });
+});
+
+describe('viser', () => {
+  const tel = {
+    largeur: 2160,
+    hauteur: 3840,
+    cadence: 59.94,
+    debit: 17_000_000,
+    codec: 'hevc'
+  };
+  it('réduit la taille et la cadence selon le réglage', () => {
+    expect(viser(tel, 'leger')).toEqual({
+      width: 720,
+      height: 1280,
+      frameRate: 30,
+      bitrate: 1_500_000
+    });
+    expect(viser(tel, 'meilleur')).toEqual({
+      width: 2160,
+      height: 3840,
+      frameRate: undefined,
+      bitrate: 25_500_000
+    });
+  });
+  it('n’alourdit pas une petite vidéo', () => {
+    const petite = { ...tel, largeur: 640, hauteur: 361, debit: 800_000 };
+    expect(viser(petite, 'normal')).toMatchObject({
+      width: 640,
+      height: 362,
+      bitrate: 800_000
+    });
   });
 });
 

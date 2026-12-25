@@ -11,9 +11,9 @@ import {
 import ToolVideoInput from '@components/input/ToolVideoInput';
 import ToolFileResult from '@components/result/ToolFileResult';
 import { CustomSnackBarContext } from '../../contexts/CustomSnackBarContext';
-import { resetFFmpeg } from '../../lib/ffmpeg';
 import { styleBouton } from '../styles';
 import {
+  arreterCalculs,
   convertirVideo,
   estimer,
   lireTemps,
@@ -79,13 +79,13 @@ export default function ConvertirVideo() {
 
   const arreter = () => {
     essai.current++;
-    resetFFmpeg();
+    arreterCalculs();
     setProgres(null);
   };
   const actif = useRef(false);
   actif.current = enCours;
   // Quitter la page arrête le calcul
-  useEffect(() => () => void (actif.current && resetFFmpeg()), []);
+  useEffect(() => () => void (actif.current && arreterCalculs()), []);
   // Un téléphone qui se met en veille interrompt la conversion
   useEffect(() => {
     if (!enCours) return;
@@ -115,7 +115,7 @@ export default function ConvertirVideo() {
     const arreterCalcul = () => {
       if (arret) return;
       arret = true;
-      if (calcul) resetFFmpeg();
+      if (calcul) arreterCalculs();
     };
     arreterEstimation.current = arreterCalcul;
     setAffinage(null);
@@ -187,7 +187,7 @@ export default function ConvertirVideo() {
       if (numero !== essai.current) return;
       console.warn('Conversion impossible', erreur);
       // Après un manque de mémoire, le moteur n'est plus utilisable
-      resetFFmpeg();
+      arreterCalculs();
       showSnackBar(
         "Cette vidéo n'a pas pu être convertie. Fermez les autres onglets et essayez « Léger », ou un ordinateur.",
         'error'
@@ -291,7 +291,7 @@ export default function ConvertirVideo() {
           loading={enCours}
           loadingText={`Conversion : ${progres ?? 0} %.${
             restant === null ? '' : ` Encore ${environ(restant)}.`
-          } Laissez cette page ouverte.`}
+          } Gardez cette page affichée.`}
         />
         {resultat && source && (
           <Typography variant="body2" color="text.secondary" mt={1}>

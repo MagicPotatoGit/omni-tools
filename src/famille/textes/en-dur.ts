@@ -162,7 +162,24 @@ export const EN_DUR: Record<string, Remplacements> = {
       ["bgcolor: 'background.paper'", "bgcolor: 'action.hover'"],
       [
         '                  border: 1,\n                  borderRadius: 1,',
-        "                  bgcolor: 'background.paper',\n                  borderRadius: '16px',"
+        "                  bgcolor: value.length > 1 ? 'background.paper' : undefined,\n                  borderRadius: '16px',"
+      ],
+      // Une seule image : on la montre en grand et entière
+      [
+        "                  width: '120px',",
+        "                  width: value.length > 1 ? '120px' : 'calc(100% - 16px)',\n                  height: value.length > 1 ? undefined : 'calc(100% - 16px)',"
+      ],
+      [
+        "                      height: '80px',\n                      objectFit: 'cover',",
+        "                      height: value.length > 1 ? '80px' : 0,\n                      flexGrow: value.length > 1 ? 0 : 1,\n                      objectFit: 'contain',"
+      ],
+      [
+        '<Typography variant="caption">\n                    {fileNameTruncate(file.file.name)}',
+        '<Typography variant="caption" noWrap>\n                    {value.length > 1 ? fileNameTruncate(file.file.name) : file.file.name}'
+      ],
+      [
+        "sx={{ cursor: 'pointer' }}\n                    onClick={() => handleRemove(index)}",
+        "component=\"button\" aria-label={`Retirer ${file.file.name}`} sx={{ cursor: 'pointer', border: 0, bgcolor: 'transparent', color: 'inherit', font: 'inherit', minWidth: 36, minHeight: 36, m: -1 }}\n                    onClick={() => handleRemove(index)}"
       ],
       [
         "          boxShadow: '5',",
@@ -921,21 +938,10 @@ export const EN_DUR: Record<string, Remplacements> = {
         'Recadrez, tournez, changez les couleurs, ajoutez du texte, des dessins ou un filigrane, directement dans votre navigateur.'
     }
   },
-  [o + 'image/generic/compress/service.ts']: {
+  [o + 'image/generic/compress/meta.ts']: {
     code: [
-      // Sans libURL, la bibliothèque se télécharge elle-même depuis jsDelivr
-      [
-        "import JSZip from 'jszip';",
-        "import JSZip from 'jszip';\nimport libURL from 'browser-image-compression/dist/browser-image-compression.js?url';"
-      ],
-      [
-        'useWebWorker: true,',
-        'useWebWorker: true, libURL: new URL(libURL, window.location.href).href,'
-      ]
+      ["import('./index')", "import('../../../../../famille/compresser-image')"]
     ]
-  },
-  [o + 'image/generic/compress/index.tsx']: {
-    code: [[' KB', ' Ko']]
   },
   [o + 'image/generic/rotate/index.tsx']: {
     textes: {

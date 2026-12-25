@@ -37,6 +37,7 @@ tag `v0.7.0`.
 | `ZoneFichier`, `PiedEntree`, `PiedResultat`, `Bouton*.tsx`                      | Choix de fichier, Coller, Copier, Partager, branchés par `en-dur.ts`                |
 | `convertir-video/`                                                              | Outil à nous : `puce.ts` (WebCodecs, rapide), sinon `service.ts` (ffmpeg)           |
 | `convertir-audio/`                                                              | Outil à nous : format et qualité (voix ou musique), à la place de l'outil d'origine |
+| `decouper-audio/`                                                               | Dessin du son et deux barres à déplacer, à la place des temps à saisir              |
 | `RecadrerVideo.tsx`                                                             | Cadre à déplacer sur la vidéo, à la place des cases en pixels                       |
 | `EditeurPdf.tsx`, `AutresOutils.tsx`, `Attente.tsx`                             | Page de l’éditeur PDF, bas de page des outils, résultat vide                        |
 

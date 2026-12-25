@@ -12,6 +12,7 @@ import { CustomSnackBarContext } from '../../contexts/CustomSnackBarContext';
 import Choix from '../Choix';
 import { taille } from '../fichiers';
 import {
+  ACCEPTE,
   convertirAudio,
   poidsParMinute,
   reglable,
@@ -41,7 +42,6 @@ const QUALITES: [Qualite, string, string][] = [
   ['musique', 'Musique', 'Bon équilibre pour une chanson.'],
   ['meilleur', 'Meilleure qualité', 'Le fichier le plus lourd.']
 ];
-const ACCEPTE = 'audio/* .mp3 .m4a .aac .ogg .wav .flac .caf .amr'.split(' ');
 
 export default function ConvertirAudio({ title }: ToolComponentProps) {
   const { t } = useTranslation('converters');

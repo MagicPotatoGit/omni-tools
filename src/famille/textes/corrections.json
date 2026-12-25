@@ -425,7 +425,7 @@
   },
   "audio:trim.description": {
     "avant": "Coupez et rognez des fichiers audio pour extraire des segments spécifiques en spécifiant les heures de début et de fin.",
-    "apres": "Gardez seulement un passage d'un fichier audio en indiquant le début et la fin."
+    "apres": "Gardez seulement un passage d'un fichier audio, en déplaçant deux barres sur le son."
   },
   "audio:trim.endTime": {
     "avant": "Fin des temps",

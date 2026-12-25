@@ -7,6 +7,10 @@ import {
 import { getFileExtension } from 'utils/file';
 import { taille } from '../fichiers';
 
+export const ACCEPTE = 'audio/* .mp3 .m4a .aac .ogg .wav .flac .caf .amr'.split(
+  ' '
+);
+
 export type Qualite = 'mini' | 'voix' | 'musique' | 'meilleur';
 
 /** Une voix se contente d'un seul canal et de peu d'aigus, pas une musique */
@@ -51,10 +55,12 @@ export const choisirOptions = (
 export async function convertirAudio(
   source: File,
   format: AudioFormat,
-  qualite: Qualite
+  qualite: Qualite,
+  /** Début et fin du passage à garder, en secondes */
+  passage?: [number, number]
 ): Promise<File> {
   const extension = getFileExtension(source.name).toLowerCase();
-  const memeFormat = extension === format;
+  const memeFormat = !passage && extension === format;
   if (memeFormat && (!reglable(format) || qualite === 'meilleur'))
     return source;
 
@@ -65,6 +71,9 @@ export async function convertirAudio(
     const code = await ffmpeg.exec([
       '-i',
       entree,
+      ...(passage
+        ? ['-ss', passage[0].toFixed(3), '-to', passage[1].toFixed(3)]
+        : []),
       ...choisirOptions(format, qualite),
       sortie
     ]);
@@ -77,7 +86,7 @@ export async function convertirAudio(
     const nom = source.name.replace(/\.[^.]+$/, '');
     return new File(
       [donnees],
-      `${nom}${memeFormat ? '-léger' : ''}.${format}`,
+      `${nom}${passage ? '-découpé' : memeFormat ? '-léger' : ''}.${format}`,
       { type: AUDIO_FORMATS[format].mimeType }
     );
   });

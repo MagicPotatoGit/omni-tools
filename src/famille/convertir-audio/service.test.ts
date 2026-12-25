@@ -57,6 +57,16 @@ describe('convertir un audio', () => {
     expect(await convertirAudio(source, 'mp3', 'meilleur')).toBe(source);
     expect(moteur.appels).toBe(0);
   });
+  it('garde un passage, même dans le même format', async () => {
+    const f = await convertirAudio(
+      fichier('memo.mp3', 5),
+      'mp3',
+      'meilleur',
+      [1, 2.5]
+    );
+    expect(f.name).toBe('memo-découpé.mp3');
+    expect(moteur.appels).toBe(1);
+  });
   it('signale un échec du moteur', async () => {
     moteur.code = 1;
     await expect(

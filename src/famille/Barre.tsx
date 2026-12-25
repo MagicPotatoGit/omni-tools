@@ -122,6 +122,7 @@ export default function Barre({
               alignItems: 'center',
               gap: 1.25,
               flex: { md: '1 0 0' },
+              minWidth: { md: 'max-content' },
               '&&': { color: 'text.primary' },
               textDecoration: 'none',
               whiteSpace: 'nowrap',

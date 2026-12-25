@@ -243,14 +243,36 @@ export function prevoirPoids(
   };
 }
 
+/** « 2 min 30 », arrondi : une prévision plus fine serait trompeuse */
+export function lireTemps(secondes: number): string {
+  if (secondes < 8) return 'quelques secondes';
+  if (secondes < 55) return `${Math.ceil(secondes / 10) * 10} secondes`;
+  if (secondes >= 285) return `${Math.round(secondes / 60)} min`;
+  const demies = Math.max(2, Math.round(secondes / 30));
+  return `${Math.floor(demies / 2)} min${demies % 2 ? ' 30' : ''}`;
+}
+
+/** Instant de la première image d'un relevé « framecrc », en secondes */
+export function lireInstant(releve: string): number | null {
+  const base = releve.match(/^#tb 0: (\d+)\/(\d+)/m);
+  const image = releve.match(/^0, *-?\d+, *(\d+),/m);
+  return base && image ? (+image[1] * +base[1]) / +base[2] : null;
+}
+
+/** Ordre des extraits : les trois premiers couvrent déjà toute la vidéo */
+export const ordreExtraits = (nombre: number) =>
+  [...Array(nombre).keys()].sort((a, b) => (a % 3) - (b % 3) || a - b);
+
 /**
  * Poids et durée prévus, en convertissant quelques secondes réparties dans la
- * vidéo. Renvoie null si la durée de la vidéo est inconnue.
+ * vidéo. Une première prévision arrive au troisième extrait, puis s'affine.
+ * Renvoie null si la durée de la vidéo est inconnue.
  */
 export function estimer(
   source: File,
   format: Format,
-  poids: Poids
+  poids: Poids,
+  onApercu: (estimation: Estimation) => void = () => {}
 ): Promise<Estimation | null> {
   return avecVideo(
     source,
@@ -269,33 +291,64 @@ export function estimer(
       const nombre = Math.min(8, Math.max(3, Math.round(duree / 5)));
       const longueur = Math.min(0.5, duree / (2 * nombre));
       const extraits: Extrait[] = [];
-      let temps = 0;
-      for (let n = 0; n < nombre; n++) {
+      const vues = new Set<number>();
+      /** Durées de calcul ; les départs directs sont les plus fidèles */
+      const temps: { ms: number; direct: boolean }[] = [];
+      const prevoir = (): Estimation => {
+        const directs = temps.filter((x) => x.direct);
+        const fiables = directs.length ? directs : temps;
+        const moyen = somme(fiables.map((x) => x.ms)) / fiables.length;
+        return {
+          ...prevoirPoids(
+            extraits,
+            longueur,
+            duree,
+            /Stream #.*Audio: /.test(description)
+          ),
+          secondes: ((moyen / 1000) * duree) / longueur
+        };
+      };
+      for (const n of ordreExtraits(nombre)) {
         const sortie = tempFile(`.${format}`);
-        const debut = ((n + 0.5) * duree) / nombre - longueur / 2;
+        let debut = ((n + 0.5) * duree) / nombre - longueur / 2;
+        const repere = tempFile('.txt');
+        await lancer([
+          ...['-noaccurate_seek', '-ss', debut.toFixed(2), '-copyts'],
+          ...['-i', entree, '-map', '0:v:0', '-c', 'copy'],
+          ...['-frames:v', '1', '-f', 'framecrc', repere]
+        ]);
+        const complete = lireInstant(
+          new TextDecoder().decode(
+            (await ffmpeg
+              .readFile(repere)
+              .catch(() => new Uint8Array())) as Uint8Array
+          )
+        );
+        // Partir d'une image complète évite de relire jusqu'à plusieurs
+        // secondes de vidéo. Si elle a déjà servi, garder l'instant prévu.
+        const direct =
+          complete !== null && complete <= debut && !vues.has(complete);
+        if (direct) {
+          vues.add(complete);
+          debut = complete + 0.001;
+        }
         const depart = performance.now();
         const { code, journal } = await lancer([
-          ...['-ss', debut.toFixed(2), '-t', longueur.toFixed(2)],
+          ...['-ss', debut.toFixed(3), '-t', longueur.toFixed(2)],
           ...['-i', entree],
           ...PISTES,
           ...options,
           sortie
         ]);
         if (code !== 0) return null;
-        temps += performance.now() - depart;
+        temps.push({ ms: performance.now() - depart, direct });
         const { length } = (await ffmpeg.readFile(sortie)) as Uint8Array;
         await ffmpeg.deleteFile(sortie);
         extraits.push({ octets: length, images: lireImages(journal) });
+        if (extraits.length >= 3 && extraits.length < nombre)
+          onApercu(prevoir());
       }
-      return {
-        ...prevoirPoids(
-          extraits,
-          longueur,
-          duree,
-          /Stream #.*Audio: /.test(description)
-        ),
-        secondes: ((temps / 1000) * duree) / (nombre * longueur)
-      };
+      return prevoir();
     }
   );
 }

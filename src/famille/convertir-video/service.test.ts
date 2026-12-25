@@ -1,5 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
-import { choisirOptions, lireDuree, lireImages, prevoirPoids } from './service';
+import {
+  choisirOptions,
+  lireDuree,
+  lireImages,
+  lireInstant,
+  lireTemps,
+  ordreExtraits,
+  prevoirPoids
+} from './service';
 
 vi.mock('lib/ffmpeg', () => ({ runFFmpegTask: vi.fn() }));
 
@@ -36,6 +44,26 @@ describe('estimation', () => {
   it('lit la durée de la vidéo', () => {
     expect(lireDuree('  Duration: 00:01:02.50, start: 0')).toBe(62.5);
     expect(lireDuree('  Duration: N/A')).toBe(0);
+  });
+  it('annonce un temps lisible', () => {
+    expect([3, 21, 57, 95, 170, 400].map(lireTemps)).toEqual([
+      'quelques secondes',
+      '30 secondes',
+      '1 min',
+      '1 min 30',
+      '3 min',
+      '7 min'
+    ]);
+  });
+  it("lit l'instant d'une image complète", () => {
+    expect(
+      lireInstant('#tb 0: 1/15360\n0,     127488,     128000,  512, 9, 0x1')
+    ).toBeCloseTo(8.3333, 3);
+    expect(lireInstant('')).toBeNull();
+  });
+  it('répartit les trois premiers extraits sur toute la vidéo', () => {
+    expect(ordreExtraits(8)).toEqual([0, 3, 6, 1, 4, 7, 2, 5]);
+    expect(ordreExtraits(3)).toEqual([0, 1, 2]);
   });
   it('lit le bilan de x264', () => {
     expect(

@@ -16,6 +16,7 @@ import { styleBouton } from '../styles';
 import {
   convertirVideo,
   estimer,
+  lireTemps,
   type Estimation,
   type Format,
   type Poids
@@ -47,17 +48,13 @@ const taille = (octets: number) =>
         maximumFractionDigits: 1
       })} Mo`;
 
+const environ = (secondes: number) =>
+  secondes < 8 ? lireTemps(secondes) : `environ ${lireTemps(secondes)}`;
+
 /** Fourchette si l'écart dépasse 20 %, sinon une seule valeur */
 const large = (e: Estimation) => e.max > e.octets * 1.2;
 const poidsPrevu = (e: Estimation) =>
   large(e) ? `${taille(e.min)} à ${taille(e.max)}` : `≈ ${taille(e.octets)}`;
-
-const attente = (secondes: number) =>
-  secondes < 8
-    ? 'quelques secondes'
-    : secondes < 55
-      ? `environ ${Math.ceil(secondes / 10) * 10} secondes`
-      : `environ ${Math.round(secondes / 60) || 1} min`;
 
 export default function ConvertirVideo() {
   const { showSnackBar } = useContext(CustomSnackBarContext);
@@ -70,6 +67,10 @@ export default function ConvertirVideo() {
   const [estimations, setEstimations] = useState<
     Partial<Record<Poids, Estimation | null>>
   >({});
+  /** Réglage dont la prévision s'affine encore */
+  const [affinage, setAffinage] = useState<Poids | null>(null);
+  /** Secondes avant la fin de la conversion, une fois le rythme connu */
+  const [restant, setRestant] = useState<number | null>(null);
   const arreterEstimation = useRef(() => {});
   const essai = useRef(0);
   const enCours = progres !== null;
@@ -106,9 +107,16 @@ export default function ConvertirVideo() {
         if (arret) return;
         if (estimations[p] !== undefined) continue;
         calcul = true;
-        const resultat = await estimer(source, format, p).catch(() => null);
+        const noter = (estimation: Estimation | null) => {
+          if (!arret) setEstimations((e) => ({ ...e, [p]: estimation }));
+        };
+        setAffinage(p);
+        const resultat = await estimer(source, format, p, noter).catch(
+          () => null
+        );
         calcul = false;
-        if (!arret) setEstimations((e) => ({ ...e, [p]: resultat }));
+        noter(resultat);
+        if (!arret) setAffinage(null);
       }
     })();
     return arreterCalcul;
@@ -128,9 +136,14 @@ export default function ConvertirVideo() {
     const numero = ++essai.current;
     setResultat(null);
     setProgres(0);
+    setRestant(null);
+    const depart = performance.now();
     try {
       const fichier = await convertirVideo(source, format, poids, (p) => {
-        if (numero === essai.current) setProgres(p);
+        if (numero !== essai.current) return;
+        setProgres(p);
+        const ecoule = (performance.now() - depart) / 1000;
+        if (p >= 3 && ecoule > 4) setRestant((ecoule * (100 - p)) / p);
       });
       if (numero === essai.current) setResultat(fichier);
     } catch (erreur) {
@@ -184,7 +197,12 @@ export default function ConvertirVideo() {
             <Box>
               {texte}
               {detail && (
-                <Typography component="span" display="block" fontSize={13}>
+                <Typography
+                  component="span"
+                  display="block"
+                  fontSize={13}
+                  whiteSpace="pre-line"
+                >
                   {detail}
                 </Typography>
               )}
@@ -233,9 +251,9 @@ export default function ConvertirVideo() {
           title="Vidéo convertie"
           value={resultat}
           loading={enCours}
-          loadingText={`Conversion : ${
-            progres ?? 0
-          } %. Laissez cette page ouverte.`}
+          loadingText={`Conversion : ${progres ?? 0} %.${
+            restant === null ? '' : ` Encore ${environ(restant)}.`
+          } Laissez cette page ouverte.`}
         />
         {resultat && source && (
           <Typography variant="body2" color="text.secondary" mt={1}>
@@ -264,9 +282,9 @@ export default function ConvertirVideo() {
             POIDS.map(([p, texte, aide]) => {
               const e = estimations[p];
               const detail = e
-                ? poidsPrevu(e)
+                ? `${poidsPrevu(e)}\n${lireTemps(e.secondes)}`
                 : e === null
-                  ? 'poids inconnu'
+                  ? 'inconnu'
                   : 'calcul...';
               return [p, texte, aide, source && !enCours ? detail : undefined];
             }),
@@ -283,15 +301,18 @@ export default function ConvertirVideo() {
                   </>
                 )}
               </Typography>
+              {prevu && (
+                <Typography>
+                  Temps de conversion : <b>{environ(prevu.secondes)}</b> sur cet
+                  appareil
+                </Typography>
+              )}
               <Typography variant="body2" color="text.secondary">
                 {prevu
-                  ? `Temps de conversion sur cet appareil : ${attente(
-                      prevu.secondes
-                    )}, ou moins.${
-                      large(prevu)
-                        ? ' Les scènes de cette vidéo sont très différentes : le poids est difficile à prévoir.'
-                        : ''
-                    }`
+                  ? affinage === poids
+                    ? 'Première estimation, elle se précise...'
+                    : large(prevu) &&
+                      'Les scènes de cette vidéo sont très différentes : le poids est difficile à prévoir.'
                   : prevu === null
                     ? "Impossible d'estimer le résultat pour cette vidéo."
                     : 'Estimation en cours. Vous pouvez convertir sans attendre.'}

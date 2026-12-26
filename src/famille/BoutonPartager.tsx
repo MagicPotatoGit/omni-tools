@@ -9,9 +9,11 @@ import { styleBouton } from './styles';
  * une image ou une vidéo dans Photos.
  */
 export default function BoutonPartager({
-  preparer
+  preparer,
+  disabled
 }: {
   preparer: () => File[] | Promise<File[]>;
+  disabled?: boolean;
 }) {
   const { showSnackBar } = useContext(CustomSnackBarContext);
   const partager = async () => {
@@ -29,6 +31,7 @@ export default function BoutonPartager({
   return (
     <Button
       variant="outlined"
+      disabled={disabled}
       onClick={partager}
       startIcon={<IosShareIcon />}
       sx={styleBouton}

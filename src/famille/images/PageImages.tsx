@@ -11,7 +11,9 @@ import ToolMultiFileResult from '@components/result/ToolMultiFileResult';
 import { CustomSnackBarContext } from '../../contexts/CustomSnackBarContext';
 import { mesurer, type Dimensions } from '../compresser-image/service';
 import { taille, zipper } from '../fichiers';
+import { Refus } from './toile';
 
+export type Mesure = { fichier: File; dimensions: Dimensions };
 type Fait = {
   source: File;
   fichier: File;
@@ -21,7 +23,14 @@ type Fait = {
 
 export const ecrireDimensions = ([l, h]: Dimensions) => `${l} × ${h}`;
 /** Le navigateur ne lit pas tout : une photo HEIC, par exemple */
-const lire = (fichier: File) => mesurer(fichier).catch(() => null);
+const lire = (fichier: File) => {
+  let mesure = connues.get(fichier);
+  if (!mesure)
+    connues.set(fichier, (mesure = mesurer(fichier).catch(() => null)));
+  return mesure;
+};
+/** Mesurer décode toute l'image : une seule fois par fichier suffit */
+const connues = new WeakMap<File, Promise<Dimensions | null>>();
 
 const decrire = (fichier: File, d?: Dimensions | null) =>
   `${d ? `${ecrireDimensions(d)} pixels, ` : ''}${taille(fichier.size)}`;
@@ -70,7 +79,7 @@ export default function PageImages<V extends FormikValues>({
   archive: string;
   valeurs: V;
   /** Reçoit les dimensions de départ, vides tant qu'elles sont inconnues */
-  reglages: (dimensions: Dimensions[]) => GetGroupsType<V>;
+  reglages: (images: Mesure[]) => GetGroupsType<V>;
   traiter: (fichier: File, valeurs: V) => Promise<File | null | undefined>;
   aide?: string;
 }) {
@@ -112,8 +121,10 @@ export default function PageImages<V extends FormikValues>({
     // Une par une : un téléphone manquerait vite de mémoire
     for (const { file } of liste) {
       if (perime()) return;
+      let refus = '';
       const fichier = await traiter(file, v).catch((erreur) => {
         console.warn('Image impossible', erreur);
+        if (erreur instanceof Refus) refus = erreur.message;
         return null;
       });
       if (perime()) return;
@@ -124,7 +135,13 @@ export default function PageImages<V extends FormikValues>({
           avant: await lire(file),
           apres: await lire(fichier)
         });
-      else showSnackBar(`${file.name} n'a pas pu être traitée.`, 'error');
+      else
+        showSnackBar(
+          refus
+            ? `${file.name} : ${refus}`
+            : `${file.name} n'a pas pu être traitée.`,
+          'error'
+        );
     }
     const reuni =
       nouveaux.length > 1
@@ -190,7 +207,7 @@ export default function PageImages<V extends FormikValues>({
       getGroups={reglages(
         images.flatMap(({ file }) => {
           const d = mesures.get(file);
-          return d ? [d] : [];
+          return d ? [{ fichier: file, dimensions: d }] : [];
         })
       )}
       compute={calculer}

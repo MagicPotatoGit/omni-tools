@@ -1,13 +1,22 @@
-import { Box, TextField, Typography } from '@mui/material';
+import { useEffect } from 'react';
+import { Box, Typography } from '@mui/material';
 import CheckboxWithDesc from '@components/options/CheckboxWithDesc';
 import type { ToolComponentProps } from '@tools/defineTool';
 import { resizeImages } from 'pages/tools/image/generic/resize/service';
 import type { InitialValuesType } from 'pages/tools/image/generic/resize/types';
+import CasePixels from '../CasePixels';
 import Pastilles from '../Pastilles';
 import Reglage from '../Reglage';
 import type { Dimensions } from '../compresser-image/service';
 import { prevoir } from './dimensions';
+import {
+  limiteAppareil,
+  pixelsMaxi,
+  pourcentageMaxi,
+  type Limite
+} from './limite';
 import PageImages, { ecrireDimensions } from './PageImages';
+import { dessinerFichier, ouvrir, Refus } from './toile';
 
 const VALEURS: InitialValuesType = {
   resizeMethod: 'percentage',
@@ -22,6 +31,46 @@ const METHODES: ['percentage' | 'pixels', string][] = [
   ['percentage', 'Pourcentage'],
   ['pixels', 'Pixels']
 ];
+
+/** L'auteur les redimensionne sans toile : la limite ne les concerne pas */
+const sansToile = (f: File) =>
+  f.type === 'image/svg+xml' || f.type === 'image/gif';
+
+const TROP =
+  'trop grande pour cet appareil à cette taille. Baissez le pourcentage ou les pixels, ou faites-le sur un ordinateur.';
+
+async function redimensionner(
+  fichier: File,
+  v: InitialValuesType
+): Promise<File | null | undefined> {
+  if (
+    v.resizeMethod === 'pixels' &&
+    !(Number(v.width) >= 1 && Number(v.height) >= 1)
+  )
+    throw new Refus('indiquez une largeur et une hauteur en pixels.');
+  if (sansToile(fichier)) return (await resizeImages([fichier], v))?.results[0];
+  const photo = await ouvrir(fichier);
+  try {
+    const [l, h] = prevoir([photo.largeur, photo.hauteur], v);
+    return await dessinerFichier(
+      fichier,
+      [Math.max(1, l), Math.max(1, h)],
+      (ctx) =>
+        ctx.drawImage(photo.image, 0, 0, ctx.canvas.width, ctx.canvas.height),
+      { trop: TROP }
+    );
+  } finally {
+    photo.fermer();
+  }
+}
+
+/** Ramène au maximum un réglage devenu trop grand, avec une autre photo */
+function Borner({ quand, faire }: { quand: boolean; faire: () => void }) {
+  useEffect(() => {
+    if (quand) faire();
+  });
+  return null;
+}
 
 /** « 4000 × 3000 → 2000 × 1500 pixels », avant même le calcul */
 function Prevision({
@@ -60,14 +109,24 @@ export default function Redimensionner({ title }: ToolComponentProps) {
       archive="images-redimensionnées.zip"
       valeurs={VALEURS}
       aide="Cet outil change la taille d'une image JPG, PNG, WebP, SVG ou GIF, en pourcentage ou en pixels, en gardant si vous le souhaitez les proportions d'origine."
-      traiter={async (fichier, v) => {
-        const [l, h] = [Number(v.width), Number(v.height)];
-        // Case vidée ou nulle : la dernière taille n'aurait pas de sens
-        if (v.resizeMethod === 'pixels' && !(l >= 1 && h >= 1)) return null;
-        return (await resizeImages([fichier], v))?.results[0];
-      }}
-      reglages={(images) =>
+      traiter={redimensionner}
+      reglages={(mesures) =>
         ({ values, updateField }) => {
+          const images = mesures.map((m) => m.dimensions);
+          const limitees = mesures
+            .filter((m) => !sansToile(m.fichier))
+            .map((m) => m.dimensions);
+          const limite: Limite = limitees.length
+            ? limiteAppareil()
+            : { surface: Infinity, cote: 16383 };
+          const maxi = pourcentageMaxi(limitees, limite);
+          const [largeurMaxi, hauteurMaxi] = pixelsMaxi(
+            limitees,
+            limite,
+            [Number(values.width), Number(values.height)],
+            values.maintainAspectRatio
+          );
+          const cible = mesures.length > 1 ? 'ces images' : 'cette photo';
           const premiere = images[0];
           const prevue = premiere && prevoir(premiere, values);
           const garder = values.maintainAspectRatio;
@@ -78,33 +137,18 @@ export default function Redimensionner({ title }: ToolComponentProps) {
           ) => {
             // L'autre côté se calcule tout seul
             const suivi = garder && values.dimensionType !== champ;
+            const calcule =
+              images.length === 1 && prevue?.[rang] ? prevue[rang] : '';
             return (
-              <Box sx={{ width: 140 }}>
-                <Typography fontWeight={700} fontSize={14} mb={0.5}>
-                  {nom}
-                </Typography>
-                <TextField
-                  size="small"
-                  value={
-                    suivi
-                      ? images.length === 1 && prevue?.[rang]
-                        ? prevue[rang]
-                        : ''
-                      : values[champ]
-                  }
-                  placeholder={suivi ? 'auto' : undefined}
-                  onChange={(e) => {
-                    const v = e.target.value.replace(/\D/g, '').slice(0, 5);
-                    updateField('dimensionType', champ);
-                    updateField(champ, v);
-                  }}
-                  inputProps={{
-                    inputMode: 'numeric',
-                    'aria-label': `${nom}, en pixels`
-                  }}
-                  sx={{ '& input': { fontSize: 16 } }}
-                />
-              </Box>
+              <CasePixels
+                nom={nom}
+                valeur={suivi ? calcule : values[champ]}
+                placeholder={suivi ? 'auto' : undefined}
+                onChange={(v) => {
+                  updateField('dimensionType', champ);
+                  updateField(champ, v);
+                }}
+              />
             );
           };
           return [
@@ -130,27 +174,40 @@ export default function Redimensionner({ title }: ToolComponentProps) {
               ? {
                   title: 'Pourcentage',
                   component: (
-                    <Reglage
-                      nom="Pourcentage"
-                      unite="%"
-                      crans={POURCENTAGES}
-                      mini={1}
-                      maxi={1000}
-                      valeur={Number(values.percentage)}
-                      aide={(p) =>
-                        images.length ? (
-                          <Prevision
-                            images={images}
-                            valeurs={{ ...values, percentage: String(p) }}
-                          />
-                        ) : (
-                          '50 % : deux fois plus petite. 200 % : deux fois plus grande, mais pas plus nette.'
-                        )
-                      }
-                      onChange={(p) =>
-                        updateField('percentage', String(Math.round(p)))
-                      }
-                    />
+                    <>
+                      <Borner
+                        quand={Number(values.percentage) > maxi}
+                        faire={() => updateField('percentage', String(maxi))}
+                      />
+                      <Reglage
+                        nom="Pourcentage"
+                        unite="%"
+                        crans={POURCENTAGES.filter((p) => p < maxi).concat(
+                          maxi <= 200 ? maxi : []
+                        )}
+                        mini={1}
+                        maxi={maxi}
+                        valeur={Number(values.percentage)}
+                        aide={(p) =>
+                          images.length ? (
+                            <>
+                              <Prevision
+                                images={images}
+                                valeurs={{ ...values, percentage: String(p) }}
+                              />
+                              {limitees.length > 0 &&
+                                maxi < 1000 &&
+                                `Maximum pour ${cible} : ${maxi} %. Au-delà, l'image serait trop grande pour cet appareil.`}
+                            </>
+                          ) : (
+                            '50 % : deux fois plus petite. 200 % : deux fois plus grande, mais pas plus nette.'
+                          )
+                        }
+                        onChange={(p) =>
+                          updateField('percentage', String(Math.round(p)))
+                        }
+                      />
+                    </>
                   )
                 }
               : {
@@ -162,6 +219,26 @@ export default function Redimensionner({ title }: ToolComponentProps) {
                         {cote('Hauteur', 'height', 1)}
                       </Box>
                       <Prevision images={images} valeurs={values} />
+                      <Borner
+                        quand={
+                          values.dimensionType === 'width' &&
+                          Number(values.width) > largeurMaxi
+                        }
+                        faire={() => updateField('width', String(largeurMaxi))}
+                      />
+                      <Borner
+                        quand={
+                          values.dimensionType === 'height' &&
+                          Number(values.height) > hauteurMaxi
+                        }
+                        faire={() => updateField('height', String(hauteurMaxi))}
+                      />
+                      {limitees.length > 0 && garder && (
+                        <Typography fontSize={13.5} color="text.secondary">
+                          Maximum pour {cible} :{' '}
+                          {ecrireDimensions([largeurMaxi, hauteurMaxi])} pixels.
+                        </Typography>
+                      )}
                       <CheckboxWithDesc
                         title="Conserver les proportions"
                         description="Changez un côté, l'autre suit. Sans cela, l'image peut être déformée."

@@ -36,7 +36,7 @@ export default function PiedResultat({
         {downloadLabel || 'Télécharger'}
       </Button>
       {estPartageable(aPartager) && (
-        <BoutonPartager preparer={() => aPartager} />
+        <BoutonPartager disabled={disabled} preparer={() => aPartager} />
       )}
       {!hideCopy && (
         <Button

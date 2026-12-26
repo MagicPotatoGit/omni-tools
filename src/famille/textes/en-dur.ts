@@ -55,6 +55,11 @@ export const EN_DUR: Record<string, Remplacements> = {
       ["import('./index')", "import('../../../../../famille/images-en-gif')"]
     ]
   },
+  'src/pages/tools/image/generic/crop/meta.ts': {
+    code: [
+      ["import('./index')", "import('../../../../../famille/images/Rogner')"]
+    ]
+  },
   'src/pages/tools/image/generic/resize/meta.ts': {
     code: [
       [
@@ -1095,70 +1100,5 @@ export const EN_DUR: Record<string, Remplacements> = {
         'extension={result ? getFileExtension(result.name) : undefined}\n        />{!loading && <Poids avant={input} apres={result} />}</>'
       ]
     ]
-  },
-  [o + 'image/generic/crop/index.tsx']: {
-    // Chez l'auteur, un ovale devient un rond, et le tour d'un JPG sort en noir
-    code: [
-      [
-        'destCtx.arc(width / 2, height / 2, radius, 0, Math.PI * 2);',
-        'destCtx.ellipse(width / 2, height / 2, width / 2, height / 2, 0, 0, Math.PI * 2);'
-      ],
-      ['const radius = Math.min(width, height) / 2;', ''],
-      [
-        '      // Convert canvas to blob and create file\n',
-        "      const type = isCircular ? 'image/png' : file.type;\n      const nom = isCircular ? file.name.replace(/\\.[^.]+$/, '') + '.png' : file.name;\n"
-      ],
-      ['new File([blob], file.name, {', 'new File([blob], nom, {'],
-      ['type: file.type\n', 'type\n'],
-      ['}, file.type);', '}, type);'],
-      [
-        "onClick={() => updateField('cropShape', 'circular')}",
-        `onClick={() => {
-              if (values.cropShape === 'circular') return;
-              // Un vrai rond d'abord, au milieu du cadre ; il s'étire ensuite
-              const [l, h] = [+values.cropWidth, +values.cropHeight];
-              const cote = Math.min(l, h);
-              updateField('xPosition', String(Math.round(+values.xPosition + (l - cote) / 2)));
-              updateField('yPosition', String(Math.round(+values.yPosition + (h - cote) / 2)));
-              updateField('cropWidth', String(cote));
-              updateField('cropHeight', String(cote));
-              updateField('cropShape', 'circular');
-            }}`
-      ],
-      [
-        "import SimpleRadio from '@components/options/SimpleRadio';",
-        "import SimpleRadio from '@components/options/SimpleRadio';\nimport Poids from '../../../../../famille/Poids';"
-      ],
-      [
-        "<ToolFileResult title={'Cropped image'} value={result} />",
-        "<><ToolFileResult title={'Image recadrée'} value={result} /><Poids avant={input} apres={result} /></>"
-      ]
-    ],
-    textes: {
-      'X position must be positive': 'La position X doit être positive',
-      'X position is required': 'Indiquez la position X',
-      'Y position must be positive': 'La position Y doit être positive',
-      'Y position is required': 'Indiquez la position Y',
-      'Width must be at least 1px': 'La largeur doit être au moins 1 px',
-      'Width is required': 'Indiquez la largeur',
-      'Height must be at least 1px': 'La hauteur doit être au moins 1 px',
-      'Height is required': 'Indiquez la hauteur',
-      'Crop Position and Size': 'Position et taille',
-      'X position (in pixels)': 'Position depuis la gauche (en pixels)',
-      'Y position (in pixels)': 'Position depuis le haut (en pixels)',
-      'Crop width (in pixels)': 'Largeur (en pixels)',
-      'Crop height (in pixels)': 'Hauteur (en pixels)',
-      'Crop Shape': 'Forme',
-      'Crop a rectangular fragment from an image.':
-        "Garder un rectangle de l'image.",
-      'Rectangular Crop Shape': 'Rectangle',
-      'Crop a circular fragment from an image.':
-        "Garder un rond, ou un ovale en étirant le cadre. L'image sort en PNG, avec un tour transparent.",
-      'Circular Crop Shape': 'Cercle',
-      'Input image': 'Image de départ',
-      'Crop Image': 'À quoi sert cet outil ?',
-      'This tool allows you to crop an image by specifying the position, size, and shape of the crop area. You can choose between rectangular or circular cropping.':
-        "Cet outil garde seulement une partie de l'image. Déplacez le cadre directement sur l'image, ou saisissez sa position et sa taille."
-    }
   }
 };

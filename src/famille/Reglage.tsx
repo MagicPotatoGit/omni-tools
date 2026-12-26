@@ -96,7 +96,9 @@ export default function Reglage({
             onChange={(e) => {
               setSaisie(e.target.value);
               const n = Number(e.target.value.replace(',', '.'));
-              if (e.target.value.trim() && n >= mini && n <= maxi) onChange(n);
+              // Au-delà du maximum, on retient le maximum
+              if (e.target.value.trim() && n >= mini)
+                onChange(Math.min(maxi, n));
             }}
             onBlur={() => setSaisie(null)}
             inputProps={{

@@ -111,9 +111,12 @@ export default function Rogner({ title }: ToolComponentProps) {
         );
         setPhoto(p);
       },
-      (e: Error) => {
+      () => {
         if (parti) return;
-        showSnackBar(e.message, 'error');
+        showSnackBar(
+          "Cette image ne s'ouvre pas dans ce navigateur. Si c'est une photo d'iPhone (HEIC), passez-la d'abord dans « Convertir des images en JPG ».",
+          'error'
+        );
         changer(null);
       }
     );

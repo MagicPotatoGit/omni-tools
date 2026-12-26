@@ -16,7 +16,7 @@ import {
   type Limite
 } from './limite';
 import PageImages, { ecrireDimensions } from './PageImages';
-import { dessinerFichier, ouvrir, Refus } from './toile';
+import { dessinerFichier, Refus, type Photo } from './toile';
 
 const VALEURS: InitialValuesType = {
   resizeMethod: 'percentage',
@@ -41,7 +41,8 @@ const TROP =
 
 async function redimensionner(
   fichier: File,
-  v: InitialValuesType
+  v: InitialValuesType,
+  photo: () => Promise<Photo>
 ): Promise<File | null | undefined> {
   if (
     v.resizeMethod === 'pixels' &&
@@ -49,19 +50,14 @@ async function redimensionner(
   )
     throw new Refus('indiquez une largeur et une hauteur en pixels.');
   if (sansToile(fichier)) return (await resizeImages([fichier], v))?.results[0];
-  const photo = await ouvrir(fichier);
-  try {
-    const [l, h] = prevoir([photo.largeur, photo.hauteur], v);
-    return await dessinerFichier(
-      fichier,
-      [Math.max(1, l), Math.max(1, h)],
-      (ctx) =>
-        ctx.drawImage(photo.image, 0, 0, ctx.canvas.width, ctx.canvas.height),
-      { trop: TROP }
-    );
-  } finally {
-    photo.fermer();
-  }
+  const { image, largeur, hauteur } = await photo();
+  const [l, h] = prevoir([largeur, hauteur], v);
+  return dessinerFichier(
+    fichier,
+    [Math.max(1, l), Math.max(1, h)],
+    (ctx) => ctx.drawImage(image, 0, 0, ctx.canvas.width, ctx.canvas.height),
+    { trop: TROP }
+  );
 }
 
 /** Ramène au maximum un réglage devenu trop grand, avec une autre photo */

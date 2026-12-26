@@ -21,7 +21,10 @@ describe('compresser une image', () => {
       class {
         naturalWidth = 3024;
         naturalHeight = 4032;
-        decode = async () => {};
+        onload?: () => void;
+        set src(_: string) {
+          queueMicrotask(() => this.onload?.());
+        }
       }
     );
     URL.createObjectURL = () => 'blob:x';

@@ -60,6 +60,16 @@ export const EN_DUR: Record<string, Remplacements> = {
       ["import('./index')", "import('../../../../../famille/images/Rogner')"]
     ]
   },
+  'src/pages/tools/image/generic/rotate/meta.ts': {
+    code: [
+      ["import('./index')", "import('../../../../../famille/images/Pivoter')"]
+    ]
+  },
+  'src/pages/tools/image/png/convert-jgp-to-png/meta.ts': {
+    code: [
+      ["import('./index')", "import('../../../../../famille/images/JpgEnPng')"]
+    ]
+  },
   'src/pages/tools/image/generic/resize/meta.ts': {
     code: [
       [
@@ -204,7 +214,11 @@ export const EN_DUR: Record<string, Remplacements> = {
     code: [
       [
         "import InputFooter from './InputFooter';",
-        "import InputFooter from '../../famille/PiedEntree';\nimport ZoneFichier from '../../famille/ZoneFichier';"
+        "import InputFooter from '../../famille/PiedEntree';\nimport ZoneFichier from '../../famille/ZoneFichier';\nimport { retenirPoids } from '../../famille/fichiers';"
+      ],
+      [
+        "                { type: 'image/jpeg' }\n              );\n",
+        "                { type: 'image/jpeg' }\n              );\n              retenirPoids(processedFile, file);\n"
       ],
       ["bgcolor: 'background.paper'", "bgcolor: 'action.hover'"],
       [
@@ -534,7 +548,12 @@ export const EN_DUR: Record<string, Remplacements> = {
     code: [
       [
         "import ResultFooter from './ResultFooter';",
-        "import ResultFooter from '../../famille/PiedResultat';\nimport Attente from '../../famille/Attente';"
+        "import ResultFooter from '../../famille/PiedResultat';\nimport Attente from '../../famille/Attente';\nimport { adresseDe } from '../../famille/fichiers';"
+      ],
+      // Chez l'auteur, une nouvelle adresse à chaque affichage, jamais libérée
+      [
+        'const preview = URL.createObjectURL(file);',
+        'const preview = adresseDe(file);'
       ],
       ["          boxShadow: '5',", "          borderColor: 'divider',"],
       [
@@ -896,28 +915,6 @@ export const EN_DUR: Record<string, Remplacements> = {
         'Garder des pages qui se suivent.'
     }
   },
-  [o + 'image/png/convert-jgp-to-png/index.tsx']: {
-    textes: {
-      'Input JPG': 'Image JPG',
-      'PNG Transparency Color': 'Transparence',
-      'Enable PNG Transparency': 'Rendre une couleur transparente',
-      'Make the color below transparent.':
-        'La couleur choisie ci-dessous devient transparente.',
-      'With this color (to color)': 'Couleur à rendre transparente',
-      'Match this % of similar. For example, 10% white will match white and a little bit of gray.':
-        'Tolérance en %. Par exemple, blanc à 10 % prend aussi les gris très clairs.'
-    },
-    code: [
-      [
-        "import { areColorsSimilar } from 'utils/color';",
-        "import { areColorsSimilar } from 'utils/color';\nimport Poids from '../../../../../famille/Poids';"
-      ],
-      [
-        "<ToolFileResult title={'Output PNG'} value={result} extension={'png'} />",
-        "<><ToolFileResult title={'Image PNG'} value={result} extension={'png'} /><Poids avant={input} apres={result} /></>"
-      ]
-    ]
-  },
   [o + 'image/generic/image-to-text/service.ts']: {
     textes: {
       'Failed to extract text from image. Please try again with a clearer image.':
@@ -1001,104 +998,6 @@ export const EN_DUR: Record<string, Remplacements> = {
   [o + 'image/generic/compress/meta.ts']: {
     code: [
       ["import('./index')", "import('../../../../../famille/compresser-image')"]
-    ]
-  },
-  [o + 'image/generic/rotate/service.ts']: {
-    // Chez l'auteur, tout sort en PNG : une photo JPG devenait 20 fois plus lourde.
-    // Et avec un angle libre, ses coins sortaient en vert.
-    code: [
-      [
-        "const outputName = tempFile('.png');",
-        "const jpg = file.type === 'image/jpeg';\n    const outputName = tempFile(jpg ? '.jpg' : '.png');"
-      ],
-      [
-        '`rotate=${radians}:ow=rotw(${radians}):oh=roth(${radians}):fillcolor=none`',
-        "`format=${jpg ? 'gbrp' : 'rgba'},rotate=${radians}:ow=rotw(${radians}):oh=roth(${radians}):fillcolor=${jpg ? 'white' : 'none'}`"
-      ],
-      [
-        '      outputName\n    ]);',
-        "      ...(jpg ? ['-q:v', '2'] : []),\n      outputName\n    ]);"
-      ],
-      [
-        "`rotated_${file.name.replace(/\\.[^/.]+$/, '.png')}`",
-        "file.name.replace(/\\.[^/.]+$/, '') + (jpg ? '-pivotée.jpg' : '-pivotée.png')"
-      ],
-      [
-        "        type: 'image/png'\n",
-        "        type: jpg ? 'image/jpeg' : 'image/png'\n"
-      ]
-    ]
-  },
-  [o + 'image/generic/rotate/index.tsx']: {
-    textes: {
-      'Rotate angle must be at least -360': "L'angle doit être au moins -360",
-      'Rotate angle must be at most 360': "L'angle doit être au plus 360",
-      'Rotate angle is required': "Indiquez l'angle"
-    },
-    code: [
-      [
-        "import SelectWithDesc from '@components/options/SelectWithDesc';\nimport TextFieldWithDesc from '@components/options/TextFieldWithDesc';",
-        "import Pastilles from '../../../../../famille/Pastilles';\nimport Poids from '../../../../../famille/Poids';\nimport Reglage from '../../../../../famille/Reglage';\nconst DEGRES = Array.from({ length: 361 }, (_, i) => i - 180);"
-      ],
-      // Un angle libre n'est pas dans la liste des angles prédéfinis
-      [
-        "onClick={() => updateField('rotateMethod', 'Preset')}",
-        "onClick={() => { if (values.rotateMethod !== 'Preset') updateField('rotateAngle', '90'); updateField('rotateMethod', 'Preset'); }}"
-      ],
-      [
-        "onClick={() => updateField('rotateMethod', 'Custom')}",
-        "onClick={() => { if (values.rotateMethod !== 'Custom') updateField('rotateAngle', '0'); updateField('rotateMethod', 'Custom'); }}"
-      ],
-      [
-        `                <SelectWithDesc
-                  selected={values.rotateAngle}
-                  onChange={(val) => updateField('rotateAngle', val)}
-                  description={''}
-                  options={[
-                    { label: '90 degrees', value: '90' },
-                    { label: '180 degrees', value: '180' },
-                    { label: '270 degrees', value: '270' }
-                  ]}
-                />`,
-        `                <Pastilles
-                  nom="Angle"
-                  valeur={values.rotateAngle}
-                  onChange={(val) => updateField('rotateAngle', val)}
-                  options={[
-                    ['90', 'Quart de tour à droite'],
-                    ['270', 'Quart de tour à gauche'],
-                    ['180', 'Demi-tour']
-                  ]}
-                />`
-      ],
-      [
-        `                <TextFieldWithDesc
-                  value={values.rotateAngle}
-                  onOwnChange={(val) => updateField('rotateAngle', val)}
-                  description={'- 360 ↔ 360'}
-                  inputProps={{
-                    type: 'number',
-                    min: -360,
-                    max: 360
-                  }}
-                />`,
-        `                <Reglage
-                  nom="Angle"
-                  unite="°"
-                  crans={DEGRES}
-                  mini={-360}
-                  maxi={360}
-                  pas={1}
-                  valeur={Number(values.rotateAngle)}
-                  onChange={(val) => updateField('rotateAngle', String(val))}
-                  aide="Vers la droite, ou vers la gauche avec un angle négatif. Pour redresser un horizon, quelques degrés suffisent. Les coins vides sont blancs sur un JPG, transparents sur un PNG."
-                />`
-      ],
-      ['<ToolFileResult\n', '<><ToolFileResult\n'],
-      [
-        'extension={result ? getFileExtension(result.name) : undefined}\n        />',
-        'extension={result ? getFileExtension(result.name) : undefined}\n        />{!loading && <Poids avant={input} apres={result} />}</>'
-      ]
     ]
   }
 };

@@ -49,3 +49,26 @@ export async function zipper(fichiers: File[], nom: string): Promise<File> {
     type: 'application/zip'
   });
 }
+
+const poidsOrigine = new WeakMap<File, number>();
+
+/** Une photo HEIC est convertie dès son arrivée : garder son vrai poids */
+export function retenirPoids(converti: File, original: File) {
+  poidsOrigine.set(converti, original.size);
+}
+export const poidsDepart = (fichier: File) =>
+  poidsOrigine.get(fichier) ?? fichier.size;
+
+const adresses = new WeakMap<File, string>();
+
+/** Une seule adresse par fichier, même si la page se redessine */
+export function adresseDe(fichier: File): string {
+  let adresse = adresses.get(fichier);
+  if (!adresse) adresses.set(fichier, (adresse = URL.createObjectURL(fichier)));
+  return adresse;
+}
+export function libererAdresse(fichier: File) {
+  const adresse = adresses.get(fichier);
+  if (adresse) URL.revokeObjectURL(adresse);
+  adresses.delete(fichier);
+}

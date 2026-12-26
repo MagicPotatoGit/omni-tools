@@ -3,6 +3,9 @@ import { limiteAppareil } from './limite';
 /** Erreur dont le message dit quoi faire ; il s'affiche tel quel */
 export class Refus extends Error {}
 
+export const TROP_GRANDE =
+  "trop grande pour cet appareil. Réduisez-la d'abord dans « Redimensionner une image », ou faites-le sur un ordinateur.";
+
 export type Photo = {
   image: HTMLImageElement;
   largeur: number;
@@ -31,7 +34,7 @@ export async function ouvrir(fichier: File): Promise<Photo> {
   } catch {
     fermer();
     throw new Refus(
-      "Cette image ne s'ouvre pas dans ce navigateur. Si c'est une photo d'iPhone (HEIC), passez-la d'abord dans « Convertir des images en JPG »."
+      "cette image ne s'ouvre pas dans ce navigateur. Essayez-en une autre, ou un autre navigateur."
     );
   }
 }
@@ -39,10 +42,10 @@ export async function ouvrir(fichier: File): Promise<Photo> {
 /** Les seuls formats que les navigateurs savent écrire */
 const ECRITS = ['image/jpeg', 'image/png', 'image/webp'];
 
-const nommer = (source: File, type: string) =>
-  type === source.type
+const nommer = (source: File, type: string, suffixe: string) =>
+  type === source.type && !suffixe
     ? source.name
-    : `${source.name.replace(/\.[^.]+$/, '')}.${type
+    : `${source.name.replace(/\.[^.]+$/, '')}${suffixe}.${type
         .replace('image/', '')
         .replace('jpeg', 'jpg')}`;
 
@@ -57,11 +60,17 @@ export async function dessinerFichier(
   {
     trop,
     type = source.type,
+    qualite,
+    suffixe = '',
     ensuite
   }: {
     /** Que faire si l'image est trop grande pour l'appareil */
     trop: string;
     type?: string;
+    /** De 0 à 1, pour un JPG ou un WebP */
+    qualite?: number;
+    /** Ajouté au nom du fichier */
+    suffixe?: string;
     /** Dernière occasion d'utiliser la toile */
     ensuite?: (toile: HTMLCanvasElement) => void;
   }
@@ -75,12 +84,14 @@ export async function dessinerFichier(
     if (!ctx) throw new Refus(trop);
     dessin(ctx);
     const blob = await new Promise<Blob | null>((suite) =>
-      toile.toBlob(suite, ECRITS.includes(type) ? type : 'image/png')
+      toile.toBlob(suite, ECRITS.includes(type) ? type : 'image/png', qualite)
     );
     if (!blob?.size) throw new Refus(trop);
     ensuite?.(toile);
     // Safari écrit du PNG quand on lui demande du WebP
-    return new File([blob], nommer(source, blob.type), { type: blob.type });
+    return new File([blob], nommer(source, blob.type, suffixe), {
+      type: blob.type
+    });
   } finally {
     toile.width = toile.height = 0;
   }

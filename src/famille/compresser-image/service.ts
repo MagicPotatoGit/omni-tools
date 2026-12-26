@@ -1,4 +1,5 @@
 import imageCompression from 'browser-image-compression';
+import { poidsDepart } from '../fichiers';
 import libURL from 'browser-image-compression/dist/browser-image-compression.js?url';
 
 export type Reglages = {
@@ -26,8 +27,12 @@ export async function mesurer(fichier: File): Promise<Dimensions> {
   const adresse = URL.createObjectURL(fichier);
   try {
     const image = new Image();
-    image.src = adresse;
-    await image.decode();
+    // Lire l'en-tête suffit : decode() déplierait toute la photo en mémoire
+    await new Promise((suite, echec) => {
+      image.onload = suite;
+      image.onerror = () => echec(new Error('image illisible'));
+      image.src = adresse;
+    });
     return [image.naturalWidth, image.naturalHeight];
   } finally {
     URL.revokeObjectURL(adresse);
@@ -46,7 +51,7 @@ export async function compresser(
   const avant = await mesurer(source);
   const limite = maxi * 1024 * 1024;
   const grand = Math.max(...avant);
-  const poidsAvant = source.size;
+  const poidsAvant = poidsDepart(source);
   const inchange = {
     fichier: source,
     poidsAvant,

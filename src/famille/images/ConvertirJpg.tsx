@@ -1,9 +1,9 @@
 import ColorSelector from '@components/options/ColorSelector';
 import type { ToolComponentProps } from '@tools/defineTool';
-import { convertToJPG } from 'pages/tools/converters/convert-to-jpg/service';
 import type InitialValuesType from 'pages/tools/converters/convert-to-jpg/types';
 import Reglage from '../Reglage';
 import PageImages from './PageImages';
+import { dessinerFichier, TROP_GRANDE } from './toile';
 
 const QUALITES = Array.from({ length: 19 }, (_, i) => 10 + i * 5);
 
@@ -16,9 +16,21 @@ export default function ConvertirJpg({ title }: ToolComponentProps) {
       titres={['Images de départ', 'Images en JPG']}
       archive="images-jpg.zip"
       valeurs={{ quality: 85, backgroundColor: '#ffffff' }}
-      traiter={async (fichier, v) =>
-        (await convertToJPG([fichier], v))?.results[0]
-      }
+      traiter={async (fichier, v, photo) => {
+        const { image, largeur, hauteur } = await photo();
+        return dessinerFichier(
+          fichier,
+          [largeur, hauteur],
+          (ctx) => {
+            // Une couleur mal écrite est ignorée : le blanc reste
+            ctx.fillStyle = '#ffffff';
+            ctx.fillStyle = v.backgroundColor;
+            ctx.fillRect(0, 0, largeur, hauteur);
+            ctx.drawImage(image, 0, 0, largeur, hauteur);
+          },
+          { type: 'image/jpeg', qualite: v.quality / 100, trop: TROP_GRANDE }
+        );
+      }}
       reglages={() =>
         ({ values, updateField }) => [
           {
